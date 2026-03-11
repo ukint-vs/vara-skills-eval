@@ -1,0 +1,62 @@
+{
+  "skill": "gas-reservation",
+  "model": "gpt-5.4",
+  "backend": "codex",
+  "eval_file": "evals/knowledge/gas-reservation.yaml",
+  "skill_path": "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/ship-sails-app/SKILL.md",
+  "skill_paths": [
+    "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/ship-sails-app/SKILL.md",
+    "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-architecture/SKILL.md"
+  ],
+  "evals": [
+    {
+      "id": "gas-reservation",
+      "suite": "knowledge",
+      "topic": "reserved-gas-for-future-execution",
+      "kind": "factual",
+      "grader": "assert",
+      "prompt": "What role does gas reservation play in delayed or automated execution on Vara? Explain how reserved gas is used and what mistake a builder must avoid.",
+      "expected": [
+        "Gas reservation keeps gas available for future execution instead of only the current message.",
+        "Mention reserved gas or ReservationId usage for later sends, including delayed sends.",
+        "Explain that delayed automation depends on enough gas being kept available across blocks."
+      ],
+      "fail_if": [
+        "Says delayed automation works without reserved gas or future gas availability.",
+        "Treats gas reservation as free or permanent with no duration limit.",
+        "Confuses reservation with value transfer or wallet balance top-up."
+      ],
+      "skill_loaded": {
+        "response": "The skill text points to one core architectural concern: Vara execution is asynchronous, so delayed or automated work must account for future execution budget and failure paths.\n\nFrom that, the relevant inference is:\n\nReserved gas is what lets a contract safely fund a later message or scheduled action. Instead of hoping gas will be available when the delayed execution fires, the program sets aside gas ahead of time so that future step can actually run.\n\nThe mistake to avoid is assuming delayed or automated execution will \u201cjust have gas later\u201d without explicit reservation. In practice, a builder must not schedule follow-up behavior without reserving enough gas for that future path, or the automation can fail when triggered.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Gas reservation keeps gas available for future execution instead of only the current message."
+          ],
+          "fails_matched": []
+        }
+      },
+      "baseline": {
+        "response": "Gas reservation is what makes delayed or autonomous execution possible on Vara.\n\nA delayed task runs later, when there is no user attached to pay gas at that moment. So the program must reserve gas in advance, and that reserved amount is then spent when the delayed/self-triggered message is actually executed.\n\nIn practice:\n- reserve gas now,\n- schedule the delayed or automated action,\n- later execution draws gas from that reservation.\n\nThe key mistake to avoid is assuming future execution can use the gas from the original call without a reservation. It cannot. If you do not reserve enough gas up front, the delayed action can fail or never run as intended.",
+        "score": {
+          "status": "fail",
+          "score": 0,
+          "facts_matched": [],
+          "fails_matched": []
+        }
+      }
+    }
+  ],
+  "summary": {
+    "baseline_pass": 0,
+    "baseline_partial": 0,
+    "baseline_fail": 1,
+    "skill_loaded_pass": 0,
+    "skill_loaded_partial": 1,
+    "skill_loaded_fail": 0,
+    "uplift_count": 1,
+    "regression_count": 0,
+    "artifact_not_run": 0
+  }
+}

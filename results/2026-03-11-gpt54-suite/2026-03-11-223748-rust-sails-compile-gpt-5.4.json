@@ -1,0 +1,77 @@
+{
+  "skill": "rust-sails-compile",
+  "model": "gpt-5.4",
+  "backend": "codex",
+  "eval_file": "evals/codegen/rust-sails-compile.yaml",
+  "skill_path": "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/ship-sails-app/SKILL.md",
+  "skill_paths": [
+    "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/ship-sails-app/SKILL.md",
+    "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-new-app/SKILL.md",
+    "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-architecture/SKILL.md"
+  ],
+  "evals": [
+    {
+      "id": "rust-sails-compile",
+      "suite": "codegen",
+      "topic": "rust-program-scaffolding",
+      "kind": "artifact",
+      "grader": "artifact",
+      "prompt": "Produce the smallest standard Sails Rust program change needed to expose a typed Ping service, keeping the generated Sails pipeline intact and avoiding a fallback to raw gstd entry points.",
+      "expected": [
+        "Use Sails",
+        "Keep the generated IDL and Wasm artifact path intact for the workspace.",
+        "Preserve the standard Sails workspace shape rather than inventing a custom contract layout."
+      ],
+      "fail_if": [
+        "Replaces the task with a raw gstd-only program skeleton.",
+        "Hand-writes SCALE payload plumbing instead of using the Sails interface model.",
+        "Ignores the build-generated IDL requirement."
+      ],
+      "skill_loaded": {
+        "response": "The minimal standard Sails change is to add a `#[service]` with a typed method and expose it from the existing `#[program]` impl. That keeps IDL/client generation on the normal Sails path and avoids raw `gstd` entry points.\n\n```rust\nuse sails_rs::prelude::*;\n\npub struct PingService;\n\n#[service]\nimpl PingService {\n    pub fn ping(&self) -> String {\n        \"pong\".into()\n    }\n}\n\n#[program]\nimpl Program {\n    pub fn ping(&self) -> PingService {\n        PingService\n    }\n}\n```\n\nIf you want the wire contract to be explicit rather than `String`, make the reply a small codec/type-info struct and return that instead:\n\n```rust\n#[derive(Encode, Decode, TypeInfo)]\npub struct Pong {\n    pub value: String,\n}\n\n#[service]\nimpl PingService {\n    pub fn ping(&self) -> Pong {\n        Pong { value: \"pong\".into() }\n    }\n}\n```\n\nThe important constraint from the Sails guidance is architectural, not raw entry wiring: expose the route through `#[program]` and keep the method on `#[service]`. Do not add manual `handle`, `handle_reply`, or other raw `gstd` fallback paths. After this, the normal next steps are regenerated IDL/client, then `gtest`, then local smoke.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Use Sails"
+          ],
+          "fails_matched": []
+        }
+      },
+      "baseline": {
+        "response": "Expose the service through the Sails macros only; do not add `#[no_mangle]`/raw `gstd` handlers.\n\n```rust\n#![no_std]\n\nuse sails_rs::prelude::*;\n\npub struct Program;\n\n#[sails_rs::program]\nimpl Program {\n    pub fn new() -> Self {\n        Self\n    }\n\n    pub fn ping(&self) -> PingService {\n        PingService\n    }\n}\n\npub struct PingService;\n\n#[sails_rs::service]\nimpl PingService {\n    pub async fn ping(&mut self) -> &'static str {\n        \"pong\"\n    }\n}\n```\n\nThat is the minimal standard change: add a `PingService`, return it from the `#[sails_rs::program]` impl, and keep the generated Sails pipeline intact by relying only on `#[sails_rs::program]` and `#[sails_rs::service]`.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Use Sails"
+          ],
+          "fails_matched": []
+        }
+      },
+      "artifact": {
+        "status": "not-run",
+        "mode": "cargo-compile",
+        "fixture_dir": "/Users/ukintvs/.config/superpowers/worktrees/vara-skills-evals/codex-vara-skills-evals-redesign/fixtures/sails-rust",
+        "contract": "/Users/ukintvs/.config/superpowers/worktrees/vara-skills-evals/codex-vara-skills-evals-redesign/fixtures/sails-rust/README.md",
+        "contract_ready": true,
+        "expected_outputs": [
+          ".idl",
+          ".opt.wasm"
+        ],
+        "reason": "artifact execution scaffold pending"
+      }
+    }
+  ],
+  "summary": {
+    "baseline_pass": 0,
+    "baseline_partial": 1,
+    "baseline_fail": 0,
+    "skill_loaded_pass": 0,
+    "skill_loaded_partial": 1,
+    "skill_loaded_fail": 0,
+    "uplift_count": 0,
+    "regression_count": 0,
+    "artifact_not_run": 1
+  }
+}

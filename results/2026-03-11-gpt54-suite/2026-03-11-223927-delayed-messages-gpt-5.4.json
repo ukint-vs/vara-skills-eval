@@ -1,0 +1,66 @@
+{
+  "skill": "delayed-messages",
+  "model": "gpt-5.4",
+  "backend": "codex",
+  "eval_file": "evals/knowledge/delayed-messages.yaml",
+  "skill_path": "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/ship-sails-app/SKILL.md",
+  "skill_paths": [
+    "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/ship-sails-app/SKILL.md",
+    "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-architecture/SKILL.md"
+  ],
+  "evals": [
+    {
+      "id": "delayed-messages",
+      "suite": "knowledge",
+      "topic": "deferred-execution",
+      "kind": "factual",
+      "grader": "assert",
+      "prompt": "How should a standard Vara program schedule deferred work such as a future renewal or settlement? Explain the on-chain mechanism and whether the program can message itself later.",
+      "expected": [
+        "Use delayed messages for deferred execution across future blocks.",
+        "A program can send a delayed message to itself or another actor.",
+        "The delay is block-based rather than an off-chain timer."
+      ],
+      "fail_if": [
+        "Says an off-chain cron service is required for basic deferred execution.",
+        "Treats delayed work as immediate same-block behavior.",
+        "Claims self-messaging is impossible on Vara."
+      ],
+      "skill_loaded": {
+        "response": "For a standard Vara/Gear Sails program, deferred work is typically modeled as a delayed on-chain message, not as a background timer thread or cron job.\n\nThe mechanism is:\n\n- When you want a future renewal, settlement, or expiry check, the program enqueues a message with a delay measured in blocks.\n- The chain/runtime holds that message until the target block, then delivers it back as a normal incoming message.\n- When it arrives, your program handles it through its usual async message flow, updates state, and optionally emits events or sends follow-up messages.\n\nYes, a program can message itself later. That is the normal pattern for scheduled work: send a delayed message to the program\u2019s own address, then process it on delivery.\n\nArchitecture implications for Sails:\n\n- Keep the deferred action as an explicit route/handler boundary, just like any other message.\n- Treat it as async and re-check state when it executes, because state may have changed between scheduling and delivery.\n- Design replies/events so the contract stays stable for generated clients.\n\nSo the short answer is: schedule deferred work by sending a delayed on-chain message, often to self; the program cannot \u201cwake up\u201d on its own without such a queued message being delivered.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Use delayed messages for deferred execution across future blocks.",
+            "A program can send a delayed message to itself or another actor."
+          ],
+          "fails_matched": []
+        }
+      },
+      "baseline": {
+        "response": "A standard Vara program does not have a background scheduler that runs by itself. It only executes when a message is delivered to it.\n\nFor deferred work like a renewal or settlement, the usual on-chain pattern is:\n\n1. Store the due block/time in state.\n2. Schedule a delayed message into the chain\u2019s message queue.\n3. When the delay expires, that message is delivered and the program handles the renewal/settlement logic.\n\nYes, a program can message itself later. The normal way is to send a delayed message to its own `ProgramId` (self-address). In practice, this is how you implement \u201crun this in N blocks\u201d.\n\nImportant caveat: future execution still needs gas. So for reliable deferred execution, the program typically reserves gas/funds for that future self-message; otherwise the delayed call may arrive but not execute successfully.\n\nSo the model is: no autonomous cron job, but delayed self-messages are the on-chain mechanism for scheduled work.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Use delayed messages for deferred execution across future blocks.",
+            "A program can send a delayed message to itself or another actor."
+          ],
+          "fails_matched": []
+        }
+      }
+    }
+  ],
+  "summary": {
+    "baseline_pass": 0,
+    "baseline_partial": 1,
+    "baseline_fail": 0,
+    "skill_loaded_pass": 0,
+    "skill_loaded_partial": 1,
+    "skill_loaded_fail": 0,
+    "uplift_count": 0,
+    "regression_count": 0,
+    "artifact_not_run": 0
+  }
+}

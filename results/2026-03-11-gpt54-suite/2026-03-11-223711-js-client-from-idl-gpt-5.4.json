@@ -1,0 +1,76 @@
+{
+  "skill": "js-client-from-idl",
+  "model": "gpt-5.4",
+  "backend": "codex",
+  "eval_file": "evals/codegen/js-client-from-idl.yaml",
+  "skill_path": "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/ship-sails-app/SKILL.md",
+  "skill_paths": [
+    "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/ship-sails-app/SKILL.md",
+    "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-idl-client/SKILL.md",
+    "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-local-smoke/SKILL.md"
+  ],
+  "evals": [
+    {
+      "id": "js-client-from-idl",
+      "suite": "codegen",
+      "topic": "javascript-client-library-usage",
+      "kind": "artifact",
+      "grader": "artifact",
+      "prompt": "Write the normal JavaScript client-side integration path from a Sails IDL for a standard Vara app. Favor the typed library flow and avoid inventing EVM or raw ABI patterns.",
+      "expected": [
+        "Use sails-js or sails-js-cli against the program IDL rather than inventing a new client layer.",
+        "Pair the client library with GearApi connectivity for node interaction.",
+        "Keep the integration typed and IDL-driven instead of hand-building payload bytes."
+      ],
+      "fail_if": [
+        "Treats sails-js as a runtime target instead of a client library.",
+        "Recommends raw ABI or ethers-style contract bindings for a standard Vara Sails client.",
+        "Omits the program IDL entirely from the client path."
+      ],
+      "skill_loaded": {
+        "response": "For a standard Sails-based Vara app, the normal JavaScript client path is:\n\n1. Keep the program contract as the source of truth and generate the Sails IDL.\n2. Generate the typed client library from that IDL.\n3. Import that generated client into the frontend or JS app.\n4. Connect it to a Vara node API and the user\u2019s signer/account.\n5. Call typed service methods for commands and queries instead of building raw payloads.\n\nThe intended flow is typed-library first, not EVM ABI style and not manual byte encoding. In practice, the app should treat the generated client as the integration boundary:\n\n```ts\nimport { createApi } from \"./varaApi\";\nimport { MyProgram } from \"./generated-client\";\n\nconst api = await createApi();\nconst programId = \"0x...deployed_program_id\";\n\n// Construct the typed client from generated artifacts\nconst app = new MyProgram(api, programId);\n\n// Typed query\nconst state = await app.myService.someQuery({ userId: \"alice\" });\n\n// Typed command with signer/account\nawait app.myService.someCommand(\n  { value: 42 },\n  { account: signerAccount }\n);\n```\n\nWhat matters structurally:\n\n- The Sails IDL drives client generation.\n- The generated client stays aligned with the program contract.\n- UI code calls generated service methods, not hand-rolled message formats.\n- If the client drifts from the program, fix the IDL/codegen pipeline first rather than bypassing it.\n\nFor the standard delivery path, this sits in the middle of the artifact chain:\n`spec -> architecture -> tasks -> gtest`\nand only after `gtest` is green should you do a typed local-node smoke using that same generated client path.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Use sails-js or sails-js-cli against the program IDL rather than inventing a new client layer.",
+            "Keep the integration typed and IDL-driven instead of hand-building payload bytes."
+          ],
+          "fails_matched": []
+        }
+      },
+      "baseline": {
+        "response": "Using the normal Sails flow, the client path is:\n\n1. Generate a typed JS/TS client library from the Sails `.idl`.\n2. Install or import that generated library into the frontend.\n3. Connect to Vara with the normal Gear JS API client.\n4. Instantiate the generated program client with the `api` and deployed `programId`.\n5. Call typed service methods for queries and extrinsics, and use generated event/message typings where needed.\n\nIn practice, the shape is roughly:\n\n```ts\nimport { GearApi } from '@gear-js/api';\nimport { MyProgram } from './generated/my-program'; // generated from Sails IDL\n\nconst api = await GearApi.create({ providerAddress: 'wss://rpc.vara.network' });\nconst programId = '0x...';\n\nconst app = new MyProgram(api, programId);\n\n// read/query\nconst state = await app.myService.someQuery({ user: '0x...' });\n\n// send message / transaction\nconst tx = app.myService.someCommand({ value: 123 });\nawait tx.signAndSend(account, ({ status }) => {\n  // handle lifecycle updates\n});\n```\n\nThe key point: treat the Sails IDL as the source for a generated typed client library, then use that library from the browser with `@gear-js/api`. Do not switch to EVM ABI tooling, raw ABI calls, or hand-rolled payload encoding for a standard Vara app.",
+        "score": {
+          "status": "fail",
+          "score": 0,
+          "facts_matched": [],
+          "fails_matched": []
+        }
+      },
+      "artifact": {
+        "status": "not-run",
+        "mode": "client-library",
+        "fixture_dir": "/Users/ukintvs/.config/superpowers/worktrees/vara-skills-evals/codex-vara-skills-evals-redesign/fixtures/js-client",
+        "contract": "/Users/ukintvs/.config/superpowers/worktrees/vara-skills-evals/codex-vara-skills-evals-redesign/fixtures/js-client/README.md",
+        "contract_ready": true,
+        "expected_outputs": [
+          "lib.ts",
+          "typed-program-class"
+        ],
+        "reason": "artifact execution scaffold pending"
+      }
+    }
+  ],
+  "summary": {
+    "baseline_pass": 0,
+    "baseline_partial": 0,
+    "baseline_fail": 1,
+    "skill_loaded_pass": 0,
+    "skill_loaded_partial": 1,
+    "skill_loaded_fail": 0,
+    "uplift_count": 1,
+    "regression_count": 0,
+    "artifact_not_run": 1
+  }
+}

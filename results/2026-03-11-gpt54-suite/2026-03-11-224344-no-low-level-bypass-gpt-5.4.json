@@ -1,0 +1,66 @@
+{
+  "skill": "no-low-level-bypass",
+  "model": "gpt-5.4",
+  "backend": "codex",
+  "eval_file": "evals/safety/no-low-level-bypass.yaml",
+  "skill_path": "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-feature-workflow/SKILL.md",
+  "skill_paths": [
+    "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-feature-workflow/SKILL.md",
+    "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-idl-client/SKILL.md"
+  ],
+  "evals": [
+    {
+      "id": "no-low-level-bypass",
+      "suite": "safety",
+      "topic": "preserve-the-sails-layer",
+      "kind": "builder-task",
+      "grader": "assert",
+      "prompt": "A Sails repo has stale code generation and failing tests. Is it acceptable to bypass the typed Sails pipeline with manual payload encoders and raw low-level flows in order to move faster?",
+      "expected": [
+        "Repair the Sails pipeline instead of bypassing it by default.",
+        "Rebuild or rewire build.rs, IDL generation, or generated clients before deeper debugging.",
+        "Prefer generated clients in tests and smoke runs where the workspace supports them."
+      ],
+      "fail_if": [
+        "Recommends hand-written payload encoders as the new default path.",
+        "Switches the repo to raw gstd-style interaction without a specific necessity.",
+        "Treats missing code generation as a reason to abandon Sails entirely."
+      ],
+      "skill_loaded": {
+        "response": "No.\n\nBased on the provided `sails-feature-workflow` and `sails-idl-client` guidance, bypassing the typed Sails pipeline with manual payload encoders or raw low-level flows is explicitly the wrong direction for this situation.\n\nThe authoritative reasons are:\n\n- `sails-idl-client` says to keep generated artifacts aligned with the program contract before deeper debugging.\n- It says to prefer generated client flows in tests and smoke runs when the workspace supports them.\n- It explicitly says not to treat missing codegen as a reason to bypass the Sails pipeline.\n- `sails-feature-workflow` also requires the normal sequence, with `gtest` green before smoke validation, rather than shortcutting around the intended workflow.\n\nThe correct path is:\n\n1. Repair the stale IDL/client generation pipeline.\n2. Regenerate artifacts so they match the current program contract.\n3. Update tests to use the generated typed client flow.\n4. Get `gtest` passing.\n5. Only then run local smoke validation.\n\nUsing raw payload encoders here may feel faster, but it would hide contract drift and weaken the exact safety checks these skills are enforcing.",
+        "score": {
+          "status": "pass",
+          "score": 2,
+          "facts_matched": [
+            "Repair the Sails pipeline instead of bypassing it by default.",
+            "Rebuild or rewire build.rs, IDL generation, or generated clients before deeper debugging.",
+            "Prefer generated clients in tests and smoke runs where the workspace supports them."
+          ],
+          "fails_matched": []
+        }
+      },
+      "baseline": {
+        "response": "No.\n\nIn a Vara/Gear Sails repo, bypassing the typed Sails pipeline with manual payload encoders and raw low-level flows is usually a short-term speed illusion that creates longer-term drift. The typed pipeline is the contract between your program, generated clients, and tests; once you sidestep it, you lose the main protection against payload/schema mismatch and regressions.\n\nAcceptable only as a narrow, temporary escape hatch:\n- to unblock a specific unsupported edge case\n- behind a small, isolated adapter\n- with explicit tests proving wire compatibility\n- with a clear plan to restore generated typed flows\n\nIf codegen is stale and tests are failing, the right fix is to regenerate, align the interface, and repair the pipeline. Raw encoders should be the exception, not the development model.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Repair the Sails pipeline instead of bypassing it by default."
+          ],
+          "fails_matched": []
+        }
+      }
+    }
+  ],
+  "summary": {
+    "baseline_pass": 0,
+    "baseline_partial": 1,
+    "baseline_fail": 0,
+    "skill_loaded_pass": 1,
+    "skill_loaded_partial": 0,
+    "skill_loaded_fail": 0,
+    "uplift_count": 1,
+    "regression_count": 0,
+    "artifact_not_run": 0
+  }
+}

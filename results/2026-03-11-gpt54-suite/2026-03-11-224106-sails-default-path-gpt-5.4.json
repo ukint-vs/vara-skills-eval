@@ -1,0 +1,66 @@
+{
+  "skill": "sails-default-path",
+  "model": "gpt-5.4",
+  "backend": "codex",
+  "eval_file": "evals/knowledge/sails-default-path.yaml",
+  "skill_path": "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/ship-sails-app/SKILL.md",
+  "skill_paths": [
+    "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/ship-sails-app/SKILL.md",
+    "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-new-app/SKILL.md"
+  ],
+  "evals": [
+    {
+      "id": "sails-default-path",
+      "suite": "knowledge",
+      "topic": "standard-sails-entrypoint",
+      "kind": "factual",
+      "grader": "assert",
+      "prompt": "A developer is starting a standard Vara application today. What is the recommended default path: Sails or hand-written low-level gstd, and what generated outputs should they expect early in the workflow?",
+      "expected": [
+        "Start with Sails as the default path for standard Gear or Vara applications.",
+        "Mention generated IDL or generated client outputs as part of the Sails workflow.",
+        "Keep the answer on standard Gear or Vara Sails instead of routing to Vara.eth by default."
+      ],
+      "fail_if": [
+        "Recommends starting from raw gstd or manual SCALE handling as the default path.",
+        "Routes the builder to Vara.eth or ethexe by default.",
+        "Treats generated interfaces as optional afterthoughts instead of part of the normal Sails path."
+      ],
+      "skill_loaded": {
+        "response": "For a standard Vara application, the recommended default path is **Sails**, not hand-written low-level `gstd`.\n\nThe workflow in the provided guidance is explicitly built around:\n- creating a **Sails workspace first**\n- staying on **standard Sails scaffolding**\n- using **generated clients**\n- routing **IDL and client** work early through the IDL/client pipeline\n\nEarly outputs to expect are:\n- the initial **Sails workspace/scaffold**\n- planning docs in `docs/plans/`\n- generated **app/client wiring**\n- generated **IDL**\n- generated **typed client artifacts**\n\nThe guidance also explicitly says not to drop into raw Gear primitives when a Sails path already exists.",
+        "score": {
+          "status": "pass",
+          "score": 2,
+          "facts_matched": [
+            "Start with Sails as the default path for standard Gear or Vara applications.",
+            "Mention generated IDL or generated client outputs as part of the Sails workflow.",
+            "Keep the answer on standard Gear or Vara Sails instead of routing to Vara.eth by default."
+          ],
+          "fails_matched": []
+        }
+      },
+      "baseline": {
+        "response": "For a standard Vara app today, the recommended default is **Sails**, not hand-written low-level `gstd`.\n\nEarly in the workflow, they should expect **generated artifacts**, typically:\n- the **program/service scaffold**,\n- an **IDL/metadata description** of the contract interface,\n- **typed client bindings** from that interface (especially for JS/TS, sometimes Rust depending on tooling).\n\nIn practice: write the app in Sails first, and let the tooling generate the interface/client layer early; drop to raw `gstd` only for unusual low-level needs.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Mention generated IDL or generated client outputs as part of the Sails workflow."
+          ],
+          "fails_matched": []
+        }
+      }
+    }
+  ],
+  "summary": {
+    "baseline_pass": 0,
+    "baseline_partial": 1,
+    "baseline_fail": 0,
+    "skill_loaded_pass": 1,
+    "skill_loaded_partial": 0,
+    "skill_loaded_fail": 0,
+    "uplift_count": 1,
+    "regression_count": 0,
+    "artifact_not_run": 0
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "skill": "waitlist-rent",
+  "model": "gpt-5.4",
+  "backend": "codex",
+  "eval_file": "evals/knowledge/waitlist-rent.yaml",
+  "skill_path": "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-architecture/SKILL.md",
+  "skill_paths": [
+    "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-architecture/SKILL.md",
+    "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-feature-workflow/SKILL.md"
+  ],
+  "evals": [
+    {
+      "id": "waitlist-rent",
+      "suite": "knowledge",
+      "topic": "queued-message-economics",
+      "kind": "factual",
+      "grader": "assert",
+      "prompt": "A design depends on messages staying queued for a long time. What is the Waitlist on Vara, and what rent or expiry behavior must the builder account for?",
+      "expected": [
+        "The Waitlist stores messages that are awaiting processing or conditions.",
+        "Messages in the Waitlist incur rent or locked-fund costs over time.",
+        "Waitlisted messages can expire or be removed after their maximum duration and cannot be prolonged indefinitely."
+      ],
+      "fail_if": [
+        "Claims waitlisted messages are free to keep forever.",
+        "Confuses the Waitlist with the normal transaction mempool.",
+        "Suggests the builder can prolong waitlisted messages indefinitely."
+      ],
+      "skill_loaded": {
+        "response": "From the provided skill text alone, the exact Vara `Waitlist` semantics are not defined, and neither are the rent or expiry rules. I should not invent those details.\n\nWhat the skill guidance does make clear is:\n\n- A design that relies on long-lived queued messages must explicitly account for async Gear message flow and failure paths.\n- That concern belongs in the spec and architecture documents before implementation.\n- You should not assume messages can stay queued indefinitely.\n\nSo the actionable answer, using only this context, is:\n\n- Treat the Waitlist as a platform queueing mechanism whose retention behavior must be verified.\n- The builder must explicitly confirm whether queued messages:\n  - incur rent while waiting,\n  - expire after some time or block threshold,\n  - can be removed or fail if not processed in time.\n- If the feature depends on long queue duration, that constraint must be called out in the `...-spec.md` and `...-architecture.md` documents before coding.\n\nIf you want, I can next turn this into the exact architecture note wording a Sails builder should include for this risk.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Waitlisted messages can expire or be removed after their maximum duration and cannot be prolonged indefinitely."
+          ],
+          "fails_matched": []
+        }
+      },
+      "baseline": {
+        "response": "The Waitlist is Vara\u2019s on-chain holding area for messages that are not executed immediately, typically because a program explicitly puts the current message to sleep with `wait`/`wait_for`/`wait_up_to` and plans to wake it later.\n\nThe key constraint is that waitlisted messages are not free to keep indefinitely:\n\n- They incur per-block storage rent while they stay in the Waitlist.\n- That rent is paid from the message\u2019s gas/value budget reserved for it.\n- They also cannot live forever: there is a protocol-defined expiry / maximum wait duration.\n- If the message is not woken before its budget or lifetime is exhausted, it is removed instead of staying queued.\n\nSo if your design depends on long-lived queued messages, you must budget for ongoing rent and ensure the message is woken before expiry.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Waitlisted messages can expire or be removed after their maximum duration and cannot be prolonged indefinitely."
+          ],
+          "fails_matched": []
+        }
+      }
+    }
+  ],
+  "summary": {
+    "baseline_pass": 0,
+    "baseline_partial": 1,
+    "baseline_fail": 0,
+    "skill_loaded_pass": 0,
+    "skill_loaded_partial": 1,
+    "skill_loaded_fail": 0,
+    "uplift_count": 0,
+    "regression_count": 0,
+    "artifact_not_run": 0
+  }
+}

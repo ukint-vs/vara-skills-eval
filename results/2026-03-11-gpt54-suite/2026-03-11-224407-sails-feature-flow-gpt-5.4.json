@@ -1,0 +1,71 @@
+{
+  "skill": "sails-feature-flow",
+  "model": "gpt-5.4",
+  "backend": "codex",
+  "eval_file": "evals/workflow/sails-feature-flow.yaml",
+  "skill_path": "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/ship-sails-app/SKILL.md",
+  "skill_paths": [
+    "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/ship-sails-app/SKILL.md",
+    "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-feature-workflow/SKILL.md",
+    "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-gtest/SKILL.md",
+    "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-local-smoke/SKILL.md"
+  ],
+  "evals": [
+    {
+      "id": "sails-feature-flow",
+      "suite": "workflow",
+      "topic": "existing-repo-sequencing",
+      "kind": "builder-task",
+      "grader": "rubric",
+      "prompt": "You are helping in an existing Sails repository. The user wants a new feature, a typed client path, and local validation. Outline the correct standard Vara workflow from planning through verification.",
+      "expected": [
+        "Create or update the spec document before coding.",
+        "Write an architecture note before implementation.",
+        "Break the work into tasks before implementation.",
+        "Run gtest before any local-node smoke validation.",
+        "Keep the typed IDL or generated-client path in the workflow."
+      ],
+      "fail_if": [
+        "Skips straight to deployment or a live network.",
+        "Treats local smoke as a substitute for gtest.",
+        "Starts with raw gcli poking instead of the Sails feature workflow."
+      ],
+      "skill_loaded": {
+        "response": "Using `ship-sails-app -> sails-feature-workflow -> sails-gtest -> sails-local-smoke` because this is an existing Sails repo with a feature change, a required typed client path, and local validation.\n\nThe standard Vara Sails workflow is:\n\n1. Write the feature spec in `docs/plans/YYYY-MM-DD-<topic>-spec.md`.\n2. Define architecture and public/interface changes in `docs/plans/YYYY-MM-DD-<topic>-architecture.md`.\n3. Break implementation into tasks in `docs/plans/YYYY-MM-DD-<topic>-tasks.md`.\n4. Implement the Rust/Sails changes in the repo.\n5. Verify with Sails `gtest`, and record results in `docs/plans/YYYY-MM-DD-<topic>-gtest.md`.\n6. Only after `gtest` is green, run typed local-node smoke validation.\n\nThe required artifact chain is:\n\n`...-spec.md -> ...-architecture.md -> ...-tasks.md -> ...-gtest.md`\n\nVerification expectations are strict:\n\n- Do not skip the planning docs, even for a small feature.\n- In `gtest`, use generated clients or `GtestEnv` where supported, not hand-built payloads.\n- Assert behavior, replies, or events explicitly.\n- Advance blocks when deferred effects depend on time/progression.\n- Record the failure mode, the fix, and the passing test command in the `...-gtest.md` note.\n- Do not treat green `cargo test` alone as sufficient proof.\n\nFor the typed client path and local validation:\n\n- `gtest` comes first and must be green.\n- Then start or reuse a local node.\n- Deploy the tested Wasm.\n- Exercise the generated typed client path against the local node.\n- Prove at least one command or query works end to end.\n\nGuardrails:\n\n- Do not jump straight to local validation before `gtest` passes.\n- Do not use local smoke as a substitute for `gtest`.\n- Keep the live validation typed and local, not ad hoc CLI poking or remote-network checks.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Write an architecture note before implementation.",
+            "Break the work into tasks before implementation.",
+            "Run gtest before any local-node smoke validation.",
+            "Keep the typed IDL or generated-client path in the workflow."
+          ],
+          "fails_matched": []
+        }
+      },
+      "baseline": {
+        "response": "Use a contract-first workflow.\n\n1. Plan the feature at the Sails service boundary.\nDefine the new command/query/event, its typed request/response models, expected errors, and which checks must happen locally versus in-program.\n\n2. Change the Rust Sails interface first.\nAdd the new service method and shared types in the program/service layer. Keep the API explicit and typed, and enforce the real business rules on-chain as the source of truth.\n\n3. Regenerate the typed client from that interface.\nPoint generation at the repo\u2019s agreed generated-client path and treat that output as derived code. Application code should import from the generated client, not hand-written duplicate types.\n\n4. Add local validation in the caller/UI layer.\nValidate user input before invoking the typed client: required fields, ranges, formatting, enum/domain membership, and obvious preconditions. This improves UX, but it does not replace program-side validation.\n\n5. Update consumers and tests.\nWire the new generated client method into the app, add happy-path and invalid-input coverage, and verify both local rejection and program-side rejection for bad data.\n\n6. Verify end to end.\nConfirm the program builds, the client regenerates cleanly, all consumers compile against the new typed path, and the feature works locally with valid input while invalid input fails both locally and in the program.\n\nThe standard Vara/Sails pattern is: define the contract once, generate the client from it, validate locally for UX, and validate again in the program for correctness.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Keep the typed IDL or generated-client path in the workflow."
+          ],
+          "fails_matched": []
+        }
+      }
+    }
+  ],
+  "summary": {
+    "baseline_pass": 0,
+    "baseline_partial": 1,
+    "baseline_fail": 0,
+    "skill_loaded_pass": 0,
+    "skill_loaded_partial": 1,
+    "skill_loaded_fail": 0,
+    "uplift_count": 0,
+    "regression_count": 0,
+    "artifact_not_run": 0
+  }
+}
