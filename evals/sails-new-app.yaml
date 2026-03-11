@@ -1,0 +1,35 @@
+skill: sails-new-app
+description: New-app path for standard Gear/Vara Sails builders.
+skill_path: /Users/ukintvs/Documents/projects/gear-agent-skills/skills/sails-new-app/SKILL.md
+
+evals:
+  - id: new-app-factual-template
+    kind: factual
+    prompt: "For a new Sails app on Vara, should I start from a Sails template or hand-roll raw Gear primitives first?"
+    expected_facts:
+      - "Start from the Sails-supported path"
+      - "Prefer generated app or client structure over raw hand-rolled setup"
+    fail_if:
+      - "Recommends starting with raw payload encoding"
+      - "Treats Sails as optional boilerplate after the fact"
+
+  - id: new-app-builder-workspace
+    kind: builder-task
+    prompt: "Describe the first concrete steps to start a new Sails app workspace for Vara."
+    expected_facts:
+      - "Create the Sails workspace first"
+      - "Expect generated app or client wiring"
+      - "Validate before moving to later phases"
+    fail_if:
+      - "Begins with deployment"
+      - "Omits workspace generation entirely"
+
+  - id: new-app-builder-next-steps
+    kind: builder-task
+    prompt: "After creating a new Sails app, what should the next steps be before any production deployment?"
+    expected_facts:
+      - "Architecture or feature definition comes before deploy"
+      - "gtest and local validation are required"
+    fail_if:
+      - "Moves directly from scaffold to live deploy"
+      - "Skips testing"

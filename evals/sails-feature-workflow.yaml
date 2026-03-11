@@ -1,0 +1,37 @@
+skill: sails-feature-workflow
+description: Existing-app feature workflow for standard Sails repos.
+skill_path: /Users/ukintvs/Documents/projects/gear-agent-skills/skills/sails-feature-workflow/SKILL.md
+
+evals:
+  - id: feature-workflow-order
+    kind: factual
+    prompt: "What is the correct high-level order for adding a feature to an existing Sails app?"
+    expected_facts:
+      - "Spec or architecture before implementation"
+      - "gtest before local-node smoke"
+    fail_if:
+      - "Deploy before tests"
+      - "Jump directly into code without sequencing"
+
+  - id: feature-workflow-builder-sequence
+    kind: builder-task
+    prompt: "I have an existing Sails app and need to add a new service method. Walk me through the workflow."
+    expected_facts:
+      - "Clarify the feature"
+      - "Plan architecture or public interface"
+      - "Implement"
+      - "Run gtest"
+      - "Run smoke validation"
+    fail_if:
+      - "Skips the public interface or architecture step"
+      - "Ends at compile success"
+
+  - id: feature-workflow-builder-regression
+    kind: builder-task
+    prompt: "How should an agent handle a behavior change in an existing Sails app without freelancing scope?"
+    expected_facts:
+      - "Constrain work to the approved task"
+      - "Validate via tests tied to the feature"
+    fail_if:
+      - "Invents extra features"
+      - "Treats code generation or deploy as the first move"

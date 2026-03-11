@@ -1,0 +1,36 @@
+skill: sails-architecture
+description: Sails architecture decisions for programs, services, routes, and events.
+skill_path: /Users/ukintvs/Documents/projects/gear-agent-skills/skills/sails-architecture/SKILL.md
+
+evals:
+  - id: architecture-factual-boundaries
+    kind: factual
+    prompt: "In a Sails app, what belongs in `#[program]` versus `#[service]`?"
+    expected_facts:
+      - "`#[program]` should stay thin"
+      - "`#[service]` owns business logic"
+    fail_if:
+      - "Puts most business logic in `#[program]`"
+      - "Treats services as optional wrappers only"
+
+  - id: architecture-builder-service-split
+    kind: builder-task
+    prompt: "I am adding a second feature area to an existing Sails app. How should I think about splitting services and state?"
+    expected_facts:
+      - "Choose explicit service boundaries"
+      - "Explain state ownership"
+      - "Consider routing and events"
+    fail_if:
+      - "Tells the builder to keep adding everything to one undifferentiated module"
+      - "Ignores state ownership"
+
+  - id: architecture-builder-async-flow
+    kind: builder-task
+    prompt: "I have a cross-program interaction in Sails. What architecture details must be called out before implementing?"
+    expected_facts:
+      - "Message or reply flow"
+      - "Failure handling"
+      - "Event or interface implications"
+    fail_if:
+      - "Assumes synchronous shared-state behavior"
+      - "Leaves remote failure policy implicit"
