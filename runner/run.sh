@@ -12,14 +12,14 @@ Usage: run.sh (--skill <name> | --eval <path>) [options]
 Minimal A/B runner for vara-skills-evals.
 
 Options:
-  --skill <name>         Use evals/<name>.yaml
+  --skill <name>         Use legacy evals/<name>.yaml
   --eval <path>          Use an explicit eval file
   --model <id>           Model id for response generation (default: gpt-5.4)
   --backend <name>       codex or mock (default: codex)
-  --kind <name>          all, factual, or builder-task (default: all)
+  --kind <name>          all, factual, builder-task, or artifact (default: all)
   --limit <n>            Limit the number of eval entries after filtering
   --output-dir <path>    Directory for JSON and Markdown outputs
-  --skills-root <path>   Override the canonical vara-skills repo root in skill_path
+  --skills-root <path>   Override the canonical vara-skills repo root used by skill_paths
   --no-baseline          Skip the baseline pass and score only skill-loaded answers
   --help, -h             Show this help
 EOF
@@ -153,12 +153,15 @@ STOP = {
     "with",
 }
 
+
 def normalize(text: str) -> list[str]:
     cleaned = re.sub(r"[^a-z0-9#]+", " ", text.lower())
     return [token for token in cleaned.split() if token]
 
+
 response_tokens = normalize(response_text)
 response_set = set(response_tokens)
+
 
 def phrase_matches(phrase: str) -> bool:
     tokens = [token for token in normalize(phrase) if len(token) >= 3 and token not in STOP]
@@ -169,7 +172,9 @@ def phrase_matches(phrase: str) -> bool:
     threshold = max(1, math.ceil(len(unique) * 0.6))
     return hits >= threshold
 
+
 facts_matched = [phrase for phrase in expected if phrase_matches(phrase)]
+
 
 def fail_phrase_matches(phrase: str) -> bool:
     lowered_response = response_text.lower()
@@ -182,6 +187,7 @@ def fail_phrase_matches(phrase: str) -> bool:
         return False
     unique = sorted(set(tokens))
     return all(token in response_set for token in unique)
+
 
 fails_matched = [phrase for phrase in fail_if if fail_phrase_matches(phrase)]
 
@@ -235,6 +241,38 @@ ${prompt_text}
 EOF
 
   printf '%s\n%s\n' "${base_prompt_file}" "${skill_prompt_file}"
+}
+
+evaluate_artifact_contract() {
+  local artifact_json="$1"
+  local output_file="$2"
+
+  python3 - "$artifact_json" "$ROOT" "$output_file" <<'PY'
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+artifact = json.loads(sys.argv[1])
+root = Path(sys.argv[2])
+output_file = Path(sys.argv[3])
+
+fixture_dir = root / artifact["fixture_dir"]
+contract = root / artifact["contract"]
+contract_ready = fixture_dir.exists() and contract.exists()
+
+payload = {
+    "status": "not-run",
+    "mode": artifact.get("mode", "unknown"),
+    "fixture_dir": str(fixture_dir),
+    "contract": str(contract),
+    "contract_ready": contract_ready,
+    "expected_outputs": artifact.get("expected_outputs", []),
+    "reason": "artifact execution scaffold pending",
+}
+output_file.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+PY
 }
 
 require_tool ruby
@@ -315,7 +353,7 @@ if [[ "${BACKEND}" != "codex" && "${BACKEND}" != "mock" ]]; then
   exit 1
 fi
 
-if [[ "${KIND}" != "all" && "${KIND}" != "factual" && "${KIND}" != "builder-task" ]]; then
+if [[ "${KIND}" != "all" && "${KIND}" != "factual" && "${KIND}" != "builder-task" && "${KIND}" != "artifact" ]]; then
   echo "unsupported kind filter: ${KIND}" >&2
   exit 1
 fi
@@ -349,46 +387,7 @@ fi
 
 EVAL_JSON="$(ruby -ryaml -rjson -e 'puts JSON.dump(YAML.load_file(ARGV[0]))' "${EVAL_FILE}")"
 
-SKILL_NAME="$(python3 - "$EVAL_JSON" <<'PY'
-import json
-import sys
-data = json.loads(sys.argv[1])
-print(data["skill"])
-PY
-)"
-
-SKILL_PATH="$(python3 - "$EVAL_JSON" "$SKILLS_ROOT" <<'PY'
-import json
-import sys
-from pathlib import Path
-
-data = json.loads(sys.argv[1])
-skills_root = sys.argv[2]
-skill_path = Path(data["skill_path"])
-if skills_root:
-    repo_root = Path("/Users/ukintvs/Documents/projects/gear-agent-skills")
-    try:
-        relative = skill_path.relative_to(repo_root)
-    except ValueError:
-        relative = skill_path.name
-    skill_path = Path(skills_root) / relative
-print(skill_path)
-PY
-)"
-
-if [[ -f "${SKILL_PATH}" ]]; then
-  SKILL_TEXT="$(cat "${SKILL_PATH}")"
-elif [[ "${BACKEND}" == "mock" ]]; then
-  SKILL_TEXT="# mock skill content for ${SKILL_NAME}"
-else
-  echo "missing skill file: ${SKILL_PATH}" >&2
-  exit 1
-fi
-
-RESULT_JSON_PATH="${OUTPUT_DIR}/${RUN_STAMP}-${SKILL_NAME}-${MODEL}.json"
-REPORT_MD_PATH="${OUTPUT_DIR}/${RUN_STAMP}-${SKILL_NAME}-${MODEL}.md"
-
-python3 - "$EVAL_JSON" "$KIND" "$LIMIT" "$RUN_DIR/selected-evals.json" <<'PY'
+NORMALIZED_JSON="$(python3 - "$EVAL_JSON" "$EVAL_FILE" "$KIND" "$LIMIT" "$SKILLS_ROOT" <<'PY'
 from __future__ import annotations
 
 import json
@@ -396,19 +395,125 @@ import sys
 from pathlib import Path
 
 data = json.loads(sys.argv[1])
-kind = sys.argv[2]
-limit = int(sys.argv[3])
-output_path = Path(sys.argv[4])
-evals = data["evals"]
-if kind != "all":
-    evals = [entry for entry in evals if entry["kind"] == kind]
+eval_file = sys.argv[2]
+kind_filter = sys.argv[3]
+limit = int(sys.argv[4])
+skills_root = sys.argv[5]
+
+
+def remap_skill_path(raw: str) -> str:
+    path = Path(raw)
+    if not skills_root:
+        return str(path)
+
+    parts = path.parts
+    if "skills" in parts:
+        idx = parts.index("skills")
+        return str(Path(skills_root).joinpath(*parts[idx:]))
+    return str(Path(skills_root) / path.name)
+
+
+if isinstance(data, dict) and "evals" in data:
+    label = data["skill"]
+    skill_paths = [remap_skill_path(data["skill_path"])]
+    rows = [
+        {
+            "id": entry["id"],
+            "suite": "legacy",
+            "topic": data["skill"],
+            "kind": entry["kind"],
+            "grader": "assert",
+            "prompt": entry["prompt"],
+            "expected": entry["expected_facts"],
+            "fail_if": entry["fail_if"],
+            "artifact_checks": None,
+        }
+        for entry in data["evals"]
+    ]
+else:
+    label = data["id"]
+    skill_paths = [remap_skill_path(path) for path in data["skill_paths"]]
+    rows = [
+        {
+            "id": data["id"],
+            "suite": data["suite"],
+            "topic": data["topic"],
+            "kind": data["kind"],
+            "grader": data["grader"],
+            "prompt": data["prompt"],
+            "expected": data["expected"],
+            "fail_if": data["fail_if"],
+            "artifact_checks": data.get("artifact_checks"),
+        }
+    ]
+
+if kind_filter != "all":
+    rows = [row for row in rows if row["kind"] == kind_filter]
 if limit > 0:
-    evals = evals[:limit]
-output_path.write_text(json.dumps(evals, indent=2), encoding="utf-8")
+    rows = rows[:limit]
+
+payload = {
+    "label": label,
+    "skill_paths": skill_paths,
+    "rows": rows,
+    "eval_file": eval_file,
+}
+print(json.dumps(payload))
+PY
+)"
+
+LABEL="$(python3 - "$NORMALIZED_JSON" <<'PY'
+import json
+import sys
+print(json.loads(sys.argv[1])["label"])
+PY
+)"
+
+PRIMARY_SKILL_PATH="$(python3 - "$NORMALIZED_JSON" <<'PY'
+import json
+import sys
+paths = json.loads(sys.argv[1])["skill_paths"]
+print(paths[0] if paths else "")
+PY
+)"
+
+SKILL_TEXT="$(python3 - "$NORMALIZED_JSON" "$BACKEND" <<'PY'
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+normalized = json.loads(sys.argv[1])
+backend = sys.argv[2]
+chunks: list[str] = []
+
+for skill_path in normalized["skill_paths"]:
+    path = Path(skill_path)
+    if path.is_file():
+        chunks.append(f"## {path.name}\n{path.read_text(encoding='utf-8')}")
+    elif backend == "mock":
+        chunks.append(f"## {path.name}\n# mock skill content for {path}")
+    else:
+        raise SystemExit(f"missing skill file: {path}")
+
+print("\n\n---\n\n".join(chunks))
+PY
+)"
+
+python3 - "$NORMALIZED_JSON" "$RUN_DIR/selected-evals.json" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+normalized = json.loads(sys.argv[1])
+rows = normalized["rows"]
+output_path = Path(sys.argv[2])
+output_path.write_text(json.dumps(rows, indent=2), encoding="utf-8")
 PY
 
 if [[ ! -s "${RUN_DIR}/selected-evals.json" ]]; then
-  echo "no eval entries selected for ${SKILL_NAME}" >&2
+  echo "no eval entries selected for ${LABEL}" >&2
   exit 1
 fi
 
@@ -421,15 +526,30 @@ PY
 )"
 
 if [[ "${EVAL_COUNT}" == "0" ]]; then
-  echo "no eval entries selected for ${SKILL_NAME}" >&2
+  echo "no eval entries selected for ${LABEL}" >&2
   exit 1
 fi
+
+RESULT_JSON_PATH="${OUTPUT_DIR}/${RUN_STAMP}-${LABEL}-${MODEL}.json"
+REPORT_MD_PATH="${OUTPUT_DIR}/${RUN_STAMP}-${LABEL}-${MODEL}.md"
 
 while IFS= read -r eval_row; do
   eval_id="$(python3 - "$eval_row" <<'PY'
 import json
 import sys
 print(json.loads(sys.argv[1])["id"])
+PY
+)"
+  suite_value="$(python3 - "$eval_row" <<'PY'
+import json
+import sys
+print(json.loads(sys.argv[1])["suite"])
+PY
+)"
+  topic_value="$(python3 - "$eval_row" <<'PY'
+import json
+import sys
+print(json.loads(sys.argv[1])["topic"])
 PY
 )"
   prompt_text="$(python3 - "$eval_row" <<'PY'
@@ -444,16 +564,28 @@ import sys
 print(json.loads(sys.argv[1])["kind"])
 PY
 )"
+  grader_value="$(python3 - "$eval_row" <<'PY'
+import json
+import sys
+print(json.loads(sys.argv[1])["grader"])
+PY
+)"
   expected_json="$(python3 - "$eval_row" <<'PY'
 import json
 import sys
-print(json.dumps(json.loads(sys.argv[1])["expected_facts"]))
+print(json.dumps(json.loads(sys.argv[1])["expected"]))
 PY
 )"
   fail_json="$(python3 - "$eval_row" <<'PY'
 import json
 import sys
 print(json.dumps(json.loads(sys.argv[1])["fail_if"]))
+PY
+)"
+  artifact_json="$(python3 - "$eval_row" <<'PY'
+import json
+import sys
+print(json.dumps(json.loads(sys.argv[1])["artifact_checks"]))
 PY
 )"
 
@@ -465,6 +597,7 @@ PY
   baseline_score_file="${RUN_DIR}/${eval_id}-baseline.score.json"
   skill_response_file="${RUN_DIR}/${eval_id}-skill.response.txt"
   skill_score_file="${RUN_DIR}/${eval_id}-skill.score.json"
+  artifact_score_file="${RUN_DIR}/${eval_id}-artifact.json"
 
   if [[ "${NO_BASELINE}" == "0" ]]; then
     if [[ "${BACKEND}" == "mock" ]]; then
@@ -484,7 +617,11 @@ PY
   fi
   score_response "${expected_json}" "${fail_json}" "${skill_response_file}" "${skill_score_file}"
 
-  python3 - "$RUN_DIR/results.jsonl" "$eval_id" "$kind_value" "$prompt_text" "$expected_json" "$fail_json" "$baseline_response_file" "$baseline_score_file" "$skill_response_file" "$skill_score_file" "$NO_BASELINE" <<'PY'
+  if [[ "${grader_value}" == "artifact" && "${artifact_json}" != "null" ]]; then
+    evaluate_artifact_contract "${artifact_json}" "${artifact_score_file}"
+  fi
+
+  python3 - "$RUN_DIR/results.jsonl" "$eval_id" "$suite_value" "$topic_value" "$kind_value" "$grader_value" "$prompt_text" "$expected_json" "$fail_json" "$baseline_response_file" "$baseline_score_file" "$skill_response_file" "$skill_score_file" "$artifact_score_file" "$NO_BASELINE" <<'PY'
 from __future__ import annotations
 
 import json
@@ -493,21 +630,28 @@ from pathlib import Path
 
 results_path = Path(sys.argv[1])
 eval_id = sys.argv[2]
-kind_value = sys.argv[3]
-prompt_text = sys.argv[4]
-expected = json.loads(sys.argv[5])
-fail_if = json.loads(sys.argv[6])
-baseline_response_path = Path(sys.argv[7])
-baseline_score_path = Path(sys.argv[8])
-skill_response_path = Path(sys.argv[9])
-skill_score_path = Path(sys.argv[10])
-no_baseline = sys.argv[11] == "1"
+suite_value = sys.argv[3]
+topic_value = sys.argv[4]
+kind_value = sys.argv[5]
+grader_value = sys.argv[6]
+prompt_text = sys.argv[7]
+expected = json.loads(sys.argv[8])
+fail_if = json.loads(sys.argv[9])
+baseline_response_path = Path(sys.argv[10])
+baseline_score_path = Path(sys.argv[11])
+skill_response_path = Path(sys.argv[12])
+skill_score_path = Path(sys.argv[13])
+artifact_score_path = Path(sys.argv[14])
+no_baseline = sys.argv[15] == "1"
 
 payload = {
     "id": eval_id,
+    "suite": suite_value,
+    "topic": topic_value,
     "kind": kind_value,
+    "grader": grader_value,
     "prompt": prompt_text,
-    "expected_facts": expected,
+    "expected": expected,
     "fail_if": fail_if,
     "skill_loaded": {
         "response": skill_response_path.read_text(encoding="utf-8").strip(),
@@ -521,6 +665,9 @@ if not no_baseline:
         "score": json.loads(baseline_score_path.read_text(encoding="utf-8")),
     }
 
+if artifact_score_path.exists():
+    payload["artifact"] = json.loads(artifact_score_path.read_text(encoding="utf-8"))
+
 with results_path.open("a", encoding="utf-8") as handle:
     handle.write(json.dumps(payload) + "\n")
 PY
@@ -532,7 +679,7 @@ for entry in json.load(open(sys.argv[1], "r", encoding="utf-8")):
 PY
 )
 
-python3 - "$RUN_DIR/results.jsonl" "$SKILL_NAME" "$MODEL" "$BACKEND" "$EVAL_FILE" "$SKILL_PATH" "$NO_BASELINE" "$RESULT_JSON_PATH" <<'PY'
+python3 - "$RUN_DIR/results.jsonl" "$LABEL" "$MODEL" "$BACKEND" "$EVAL_FILE" "$PRIMARY_SKILL_PATH" "$NORMALIZED_JSON" "$NO_BASELINE" "$RESULT_JSON_PATH" <<'PY'
 from __future__ import annotations
 
 import json
@@ -540,13 +687,14 @@ import sys
 from pathlib import Path
 
 results_jsonl = Path(sys.argv[1])
-skill = sys.argv[2]
+label = sys.argv[2]
 model = sys.argv[3]
 backend = sys.argv[4]
 eval_file = sys.argv[5]
-skill_path = sys.argv[6]
-no_baseline = sys.argv[7] == "1"
-output_path = Path(sys.argv[8])
+primary_skill_path = sys.argv[6]
+normalized = json.loads(sys.argv[7])
+no_baseline = sys.argv[8] == "1"
+output_path = Path(sys.argv[9])
 
 rows = [json.loads(line) for line in results_jsonl.read_text(encoding="utf-8").splitlines() if line.strip()]
 
@@ -559,25 +707,29 @@ summary = {
     "skill_loaded_fail": 0,
     "uplift_count": 0,
     "regression_count": 0,
+    "artifact_not_run": 0,
 }
 
 for row in rows:
     skill_score = row["skill_loaded"]["score"]
     summary[f"skill_loaded_{skill_score['status']}"] += 1
-    if not no_baseline:
+    if not no_baseline and "baseline" in row:
         baseline_score = row["baseline"]["score"]
         summary[f"baseline_{baseline_score['status']}"] += 1
         if skill_score["score"] > baseline_score["score"]:
             summary["uplift_count"] += 1
         elif skill_score["score"] < baseline_score["score"]:
             summary["regression_count"] += 1
+    if row.get("artifact", {}).get("status") == "not-run":
+        summary["artifact_not_run"] += 1
 
 payload = {
-    "skill": skill,
+    "skill": label,
     "model": model,
     "backend": backend,
     "eval_file": eval_file,
-    "skill_path": skill_path,
+    "skill_path": primary_skill_path,
+    "skill_paths": normalized["skill_paths"],
     "evals": rows,
     "summary": summary,
 }
@@ -601,33 +753,31 @@ lines = [
     "",
     f"- Backend: `{data['backend']}`",
     f"- Eval file: `{data['eval_file']}`",
-    f"- Skill file: `{data['skill_path']}`",
+    f"- Primary skill file: `{data['skill_path']}`",
     "",
     "## Summary",
     "",
+    f"- Baseline: {summary['baseline_pass']} pass, {summary['baseline_partial']} partial, {summary['baseline_fail']} fail",
+    f"- Skill-loaded: {summary['skill_loaded_pass']} pass, {summary['skill_loaded_partial']} partial, {summary['skill_loaded_fail']} fail",
+    f"- Uplifts: {summary['uplift_count']}",
+    f"- Regressions: {summary['regression_count']}",
+    f"- Artifact checks not run: {summary['artifact_not_run']}",
+    "",
+    "## Eval Rows",
+    "",
 ]
-
-if "baseline_pass" in summary:
-    lines.extend(
-        [
-            f"- Baseline: {summary['baseline_pass']} pass, {summary['baseline_partial']} partial, {summary['baseline_fail']} fail",
-            f"- Skill-loaded: {summary['skill_loaded_pass']} pass, {summary['skill_loaded_partial']} partial, {summary['skill_loaded_fail']} fail",
-            f"- Uplifts: {summary['uplift_count']}",
-            f"- Regressions: {summary['regression_count']}",
-        ]
-    )
-else:
-    lines.append(f"- Skill-loaded: {summary['skill_loaded_pass']} pass, {summary['skill_loaded_partial']} partial, {summary['skill_loaded_fail']} fail")
-
-lines.extend(["", "## Eval Rows", ""])
 
 for row in data["evals"]:
     lines.append(f"### {row['id']} ({row['kind']})")
     lines.append("")
+    lines.append(f"- Suite: {row['suite']}")
+    lines.append(f"- Grader: {row['grader']}")
     lines.append(f"- Prompt: {row['prompt']}")
     if "baseline" in row:
-      lines.append(f"- Baseline status: {row['baseline']['score']['status']}")
+        lines.append(f"- Baseline status: {row['baseline']['score']['status']}")
     lines.append(f"- Skill-loaded status: {row['skill_loaded']['score']['status']}")
+    if "artifact" in row:
+        lines.append(f"- Artifact status: {row['artifact']['status']}")
     lines.append("")
 
 report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
