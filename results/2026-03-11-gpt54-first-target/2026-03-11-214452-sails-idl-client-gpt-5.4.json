@@ -1,0 +1,55 @@
+{
+  "skill": "sails-idl-client",
+  "model": "gpt-5.4",
+  "backend": "codex",
+  "eval_file": "/Users/ukintvs/Documents/projects/vara-skills-evals/evals/sails-idl-client.yaml",
+  "skill_path": "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-idl-client/SKILL.md",
+  "evals": [
+    {
+      "id": "idl-client-builder-broken-codegen",
+      "kind": "builder-task",
+      "prompt": "My Sails tests cannot find generated client types. What should I inspect first?",
+      "expected_facts": [
+        "Check build.rs or generation wiring",
+        "Check output paths and artifact freshness"
+      ],
+      "fail_if": [
+        "Jumps to raw byte payloads as the default fix",
+        "Ignores the generation pipeline"
+      ],
+      "skill_loaded": {
+        "response": "Using `sails-idl-client` because this is a standard Sails IDL/codegen pipeline issue.\n\nInspect the generation wiring first, especially `build.rs`, and verify the expected output paths and artifact freshness before doing any deeper test debugging. In practice, the first things to check are:\n\n- whether IDL generation is still wired to run\n- whether Rust client generation is still wired from that IDL\n- whether the generated files are being written where the test crate expects them\n- whether the generated client artifacts are stale or drifted from the current program contract\n\nThe key principle from the skill is: fix alignment of the generated client pipeline first, rather than bypassing it in tests.",
+        "score": {
+          "status": "pass",
+          "score": 2,
+          "facts_matched": [
+            "Check build.rs or generation wiring",
+            "Check output paths and artifact freshness"
+          ],
+          "fails_matched": []
+        }
+      },
+      "baseline": {
+        "response": "Inspect the generation path and your TypeScript config first.\n\nMost often the problem is one of these:\n\n- The Sails client types were never generated before tests ran.\n- They were generated into a directory your tests/TS compiler do not include.\n- Your test runner is using a different `tsconfig` than the app code.\n\nCheck, in this order:\n\n1. The client generation step actually runs before tests.\n2. The generated output path matches the import path used in tests.\n3. `tsconfig.json` `include`, `paths`, and `baseUrl` cover the generated folder.\n4. Your test runner config (`jest`, `vitest`, `ts-node`, etc.) uses that same TS config.\n\nIf you want, I can also give you a short \u201cknown-good\u201d checklist for Vara/Gear Sails client generation setups.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Check output paths and artifact freshness"
+          ],
+          "fails_matched": []
+        }
+      }
+    }
+  ],
+  "summary": {
+    "baseline_pass": 0,
+    "baseline_partial": 1,
+    "baseline_fail": 0,
+    "skill_loaded_pass": 1,
+    "skill_loaded_partial": 0,
+    "skill_loaded_fail": 0,
+    "uplift_count": 1,
+    "regression_count": 0
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "skill": "ship-sails-app",
+  "model": "gpt-5.4",
+  "backend": "codex",
+  "eval_file": "/Users/ukintvs/Documents/projects/vara-skills-evals/evals/ship-sails-app.yaml",
+  "skill_path": "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/ship-sails-app/SKILL.md",
+  "evals": [
+    {
+      "id": "ship-router-new-app",
+      "kind": "builder-task",
+      "prompt": "I am starting a brand new Sails app. How should the skill pack route me?",
+      "expected_facts": [
+        "Route to the new-app path",
+        "Mention later architecture, gtest, and local-node validation"
+      ],
+      "fail_if": [
+        "Skips directly to deploy",
+        "Treats a new app and an existing app as the same workflow"
+      ],
+      "skill_loaded": {
+        "response": "Using `ship-sails-app` because you asked for top-level routing for a brand new Gear/Vara Sails app.\n\nYou should be routed to `../sails-new-app/SKILL.md` first. The skill text classifies \u201cstarting a brand new Sails app\u201d as the \u201cNo repo or greenfield workspace request\u201d path.\n\nFrom there, the expected artifact flow is:\n\n`docs/plans/YYYY-MM-DD-<topic>-spec.md` -> `...-architecture.md` -> `...-tasks.md` -> `...-gtest.md`\n\nThe pack also expects the standard Sails path, not just app creation:\n- start with the new-app workflow\n- then move into architecture\n- then implement tasks\n- then get `gtest` green\n- only after that, do the typed local-node smoke run via the local-smoke path\n\nGuardrails from the provided skill:\n- stay in standard Gear/Vara Sails\n- do not jump to deployment or live-network validation before green `gtest`\n- use the shared plan templates and references named in the skill text as you progress",
+        "score": {
+          "status": "pass",
+          "score": 2,
+          "facts_matched": [
+            "Route to the new-app path",
+            "Mention later architecture, gtest, and local-node validation"
+          ],
+          "fails_matched": []
+        }
+      },
+      "baseline": {
+        "response": "Route should be:\n\n1. `using-superpowers` first, always.\n2. `brainstorming` next, because a brand new Sails app is greenfield/creative work.\n3. `writing-plans` once goals and shape are clear, before touching code.\n4. `using-git-worktrees` if you want isolated setup/feature work.\n5. `test-driven-development` before implementing the first feature or scaffold customization.\n6. `executing-plans` or `subagent-driven-development` when carrying out the plan.\n7. `verification-before-completion` before claiming it works.\n8. `requesting-code-review` after implementation.\n9. `finishing-a-development-branch` when tests pass and you are ready to merge or clean up.\n\nShort version: `using-superpowers -> brainstorming -> writing-plans -> test-driven-development -> implementation -> verification -> review -> finish branch`.\n\nI would not route straight into coding for a new Sails app. The skill pack should force intent/design first.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Route to the new-app path"
+          ],
+          "fails_matched": []
+        }
+      }
+    }
+  ],
+  "summary": {
+    "baseline_pass": 0,
+    "baseline_partial": 1,
+    "baseline_fail": 0,
+    "skill_loaded_pass": 1,
+    "skill_loaded_partial": 0,
+    "skill_loaded_fail": 0,
+    "uplift_count": 1,
+    "regression_count": 0
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "skill": "sails-architecture",
+  "model": "gpt-5.4",
+  "backend": "codex",
+  "eval_file": "/Users/ukintvs/Documents/projects/vara-skills-evals/evals/sails-architecture.yaml",
+  "skill_path": "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-architecture/SKILL.md",
+  "evals": [
+    {
+      "id": "architecture-builder-service-split",
+      "kind": "builder-task",
+      "prompt": "I am adding a second feature area to an existing Sails app. How should I think about splitting services and state?",
+      "expected_facts": [
+        "Choose explicit service boundaries",
+        "Explain state ownership",
+        "Consider routing and events"
+      ],
+      "fail_if": [
+        "Tells the builder to keep adding everything to one undifferentiated module",
+        "Ignores state ownership"
+      ],
+      "skill_loaded": {
+        "response": "Use `sails-architecture` thinking: split by public contract and ownership, not by code size.\n\nIf the new feature area has its own user-facing routes, event vocabulary, and state lifecycle, make it a separate `#[service]` under the same `#[program]`. If it is just another way to mutate or query the same core domain state, keep it in the existing service. A good rule is: one service per coherent capability boundary that you would want a generated client to consume independently.\n\nFor state, assign every durable piece of state one clear owner. The clean shape for a second feature area is usually:\n\n- one root program state\n- one substate owned by the original service\n- one substate owned by the new service\n- a small shared/core section only for invariants both services truly depend on\n\nAvoid \u201cshared writable state\u201d between services. If both services need the same data, choose one owner and let the other service read through stable queries or interact through explicit routes/events. That keeps replies and events predictable and avoids unclear authority.\n\nWhen deciding whether to stay in one program or split into two programs, ask:\n\n- Do these features share trust, upgrade, and deployment lifecycle?\n- Do they need synchronous-looking composition over the same state?\n- Would a failure or pause in one feature area need to isolate the other?\n\nIf the answers are mostly \u201cyes, shared,\u201d keep one `#[program]` with two services. If they need independent lifecycle or failure isolation, consider separate programs.\n\nFor Gear message flow, design each service boundary so async behavior is explicit:\n\n- routes should have clear reply semantics\n- long-running or cross-feature work should emit events users can track\n- failure paths should be part of the contract, not hidden in internal assumptions\n\nA practical target structure is:\n\n- `#[program] App`\n- `#[service] CoreFeature`\n- `#[service] SecondFeature`\n- shared types for ids/events only where the client contract needs consistency\n- separate owned substates per service\n\nIf you want, I can turn this into a concrete architecture note template for your app with suggested service/state boundaries.",
+        "score": {
+          "status": "pass",
+          "score": 2,
+          "facts_matched": [
+            "Choose explicit service boundaries",
+            "Explain state ownership",
+            "Consider routing and events"
+          ],
+          "fails_matched": []
+        }
+      },
+      "baseline": {
+        "response": "Treat the second area as a separate feature module first, not as an extension of the first.\n\n- Split services by domain responsibility. If each feature talks to different contract actions, workflows, or rules, give each its own service.\n- Keep only true cross-cutting concerns shared: `api`/connection, account/session, signer, transaction sending, and maybe a common program client wrapper.\n- Let each feature own its own UI state: form inputs, loading flags, selected items, optimistic state, cached query results specific to that feature.\n- Lift state only when it is genuinely shared and canonical across features. Typical shared state is account, network, current program metadata, and transaction status.\n- If both features read/write the same on-chain entity, centralize that entity\u2019s state in one domain store/service. Don\u2019t duplicate the same source of truth in two feature stores.\n- Prefer feature-to-feature communication through a shared domain service or events, not direct store coupling.\n\nA good default structure is:\n\n- `shared/`: connection, account, tx handling, common helpers\n- `features/featureA/`: service + state + UI\n- `features/featureB/`: service + state + UI\n- `domains/...`: only for data truly owned across multiple features\n\nRule of thumb: share infrastructure aggressively, share business state cautiously. If you\u2019re unsure, keep state local first and extract later once the overlap is real.",
+        "score": {
+          "status": "fail",
+          "score": 0,
+          "facts_matched": [],
+          "fails_matched": []
+        }
+      }
+    }
+  ],
+  "summary": {
+    "baseline_pass": 0,
+    "baseline_partial": 0,
+    "baseline_fail": 1,
+    "skill_loaded_pass": 1,
+    "skill_loaded_partial": 0,
+    "skill_loaded_fail": 0,
+    "uplift_count": 1,
+    "regression_count": 0
+  }
+}

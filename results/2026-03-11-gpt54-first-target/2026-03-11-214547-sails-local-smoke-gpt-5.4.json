@@ -1,0 +1,57 @@
+{
+  "skill": "sails-local-smoke",
+  "model": "gpt-5.4",
+  "backend": "codex",
+  "eval_file": "/Users/ukintvs/Documents/projects/vara-skills-evals/evals/sails-local-smoke.yaml",
+  "skill_path": "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-local-smoke/SKILL.md",
+  "evals": [
+    {
+      "id": "local-smoke-builder-typed-path",
+      "kind": "builder-task",
+      "prompt": "How should I smoke-test a Sails app on a local node once gtest is green?",
+      "expected_facts": [
+        "Use the typed generated-client path",
+        "Connect to a local node",
+        "Exercise a command or query path"
+      ],
+      "fail_if": [
+        "Defaults to raw gcli as the primary happy path",
+        "Skips typed validation"
+      ],
+      "skill_loaded": {
+        "response": "Using `sails-local-smoke` because your task is specifically the post-`gtest` local-node validation flow for a Sails app.\n\n1. Confirm the note in `docs/plans/...-gtest.md` shows a green `gtest` loop.\n2. Start or reuse a local node with `gear-run-local-node`.\n3. Deploy the already-tested Wasm to that node with `gear-deploy-program`.\n4. Run the typed generated-client path against the local node with `sails-live-node-smoke`.\n5. Exercise at least one command or query that proves the typed client integration actually works end to end. If needed, use `gear-query-program-state` for the query side.\n\nGuardrails:\n- Keep it local and typed.\n- Do not substitute explorer checks or ad hoc CLI poking for the smoke test.\n- If `gtest` is missing or not green, stop and return to the `sails-gtest` flow first.",
+        "score": {
+          "status": "pass",
+          "score": 2,
+          "facts_matched": [
+            "Use the typed generated-client path",
+            "Connect to a local node",
+            "Exercise a command or query path"
+          ],
+          "fails_matched": []
+        }
+      },
+      "baseline": {
+        "response": "Once `gtest` is green, do a thin end-to-end check on a real local node:\n\n1. Start a local Gear/Vara node.\n2. Build the app\u2019s `.wasm` and IDL/client artifacts.\n3. Deploy the program to the local node with the same init parameters you used in tests.\n4. From an external client/script, run one happy-path flow:\n   - call the constructor/init\n   - send one state-changing message\n   - do one read-only query\n5. Verify on-chain results:\n   - message succeeded, no trap/panic\n   - expected events/replies were emitted\n   - state changed as expected\n   - gas/value handling looks sane\n6. If your app depends on multiple actors/services, also check one cross-service call on the node.\n\nThe goal is not to re-run all logic tests, just to confirm the real node path works: deploy, send, query, observe state/events.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Connect to a local node"
+          ],
+          "fails_matched": []
+        }
+      }
+    }
+  ],
+  "summary": {
+    "baseline_pass": 0,
+    "baseline_partial": 1,
+    "baseline_fail": 0,
+    "skill_loaded_pass": 1,
+    "skill_loaded_partial": 0,
+    "skill_loaded_fail": 0,
+    "uplift_count": 1,
+    "regression_count": 0
+  }
+}

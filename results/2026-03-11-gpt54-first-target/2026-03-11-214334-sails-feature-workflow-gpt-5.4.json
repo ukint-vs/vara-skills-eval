@@ -1,0 +1,60 @@
+{
+  "skill": "sails-feature-workflow",
+  "model": "gpt-5.4",
+  "backend": "codex",
+  "eval_file": "/Users/ukintvs/Documents/projects/vara-skills-evals/evals/sails-feature-workflow.yaml",
+  "skill_path": "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-feature-workflow/SKILL.md",
+  "evals": [
+    {
+      "id": "feature-workflow-builder-sequence",
+      "kind": "builder-task",
+      "prompt": "I have an existing Sails app and need to add a new service method. Walk me through the workflow.",
+      "expected_facts": [
+        "Clarify the feature",
+        "Plan architecture or public interface",
+        "Implement",
+        "Run gtest",
+        "Run smoke validation"
+      ],
+      "fail_if": [
+        "Skips the public interface or architecture step",
+        "Ends at compile success"
+      ],
+      "skill_loaded": {
+        "response": "Use `sails-feature-workflow` here, because adding a service method is a behavior change inside an existing Sails app.\n\nThe required workflow is:\n\n1. Write the feature spec first.\n   Create `docs/plans/YYYY-MM-DD-<topic>-spec.md`.\n   Use `idea-to-spec` and the `spec-template.md`.\n   This document should pin down what the new service method does, inputs, outputs, expected behavior, and any constraints.\n\n2. Write the architecture/interface doc next.\n   Create `...-architecture.md`.\n   Use `sails-architecture` and the `architecture-template.md`.\n   This is where you define how the new method fits the existing service, any public interface changes, data flow, and contract-level implications.\n\n3. Break the work into implementation tasks.\n   Create `...-tasks.md`.\n   Use `task-decomposer` and the `task-plan-template.md`.\n   This should turn the spec and architecture into concrete steps you can execute and verify.\n\n4. Implement the Rust changes.\n   Only after the document chain is done, use `sails-rust-implementer` to add the new service method and any supporting code.\n\n5. Run `gtest`.\n   After implementation, run the `sails-gtest` workflow.\n   This is the required correctness gate for the feature.\n\n6. Run local smoke validation last.\n   Only after `gtest` is green, run `sails-local-smoke`.\n   Smoke testing is supplemental, not a replacement for `gtest`.\n\nGuardrails from the skill:\n- Don\u2019t skip the spec/architecture/tasks chain, even for a small method.\n- Don\u2019t claim the work is complete until `gtest` passes and that result is documented.\n- Don\u2019t use local smoke as the main validation step.\n\nIf you want, I can also turn this into a concrete checklist for a specific method you want to add.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Plan architecture or public interface",
+            "Implement",
+            "Run gtest",
+            "Run smoke validation"
+          ],
+          "fails_matched": []
+        }
+      },
+      "baseline": {
+        "response": "Typical Sails workflow is:\n\n1. Pick the service that should own the new method.\n   If the app already has a `CounterService`, `VaultService`, etc., add the method there rather than in the program root unless it truly belongs globally.\n\n2. Define the contract-facing API.\n   Add the method signature to the service interface you expose through Sails.\n   If it needs new input/output types, define those first so the ABI stays explicit.\n\n3. Implement the method in the service.\n   Read-only logic goes into a query-style method.\n   State-changing logic goes into a command/mutation-style method.\n   Validate inputs early and return a clear error type/result.\n\n4. Wire it into the program if needed.\n   In many Sails apps, services are registered from the main program entrypoint/builder. If this is an existing service, no extra wiring may be needed. If it is a brand-new service, register it in the program so it becomes callable.\n\n5. Update shared types and client bindings.\n   If your frontend, scripts, or tests use generated Sails bindings, regenerate them after the method is added. Otherwise the app code and client code will drift.\n\n6. Add tests for the new method.\n   Cover:\n   - happy path\n   - invalid input\n   - permission/access checks\n   - state transition/result after the call\n\n7. Rebuild and redeploy.\n   Compile the contract/program, publish the updated WASM if needed, then point your client/tests at the new version.\n\nPractical rule:\n- If the method only reads state, make it a query.\n- If it changes state or emits effects/events, make it a command.\n\nIf you want, I can also give you a concrete \u201cadd a method\u201d example in the usual Sails Rust structure.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Implement"
+          ],
+          "fails_matched": []
+        }
+      }
+    }
+  ],
+  "summary": {
+    "baseline_pass": 0,
+    "baseline_partial": 1,
+    "baseline_fail": 0,
+    "skill_loaded_pass": 0,
+    "skill_loaded_partial": 1,
+    "skill_loaded_fail": 0,
+    "uplift_count": 0,
+    "regression_count": 0
+  }
+}

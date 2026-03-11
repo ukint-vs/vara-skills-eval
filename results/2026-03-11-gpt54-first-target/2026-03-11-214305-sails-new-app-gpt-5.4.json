@@ -1,0 +1,55 @@
+{
+  "skill": "sails-new-app",
+  "model": "gpt-5.4",
+  "backend": "codex",
+  "eval_file": "/Users/ukintvs/Documents/projects/vara-skills-evals/evals/sails-new-app.yaml",
+  "skill_path": "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-new-app/SKILL.md",
+  "evals": [
+    {
+      "id": "new-app-builder-workspace",
+      "kind": "builder-task",
+      "prompt": "Describe the first concrete steps to start a new Sails app workspace for Vara.",
+      "expected_facts": [
+        "Create the Sails workspace first",
+        "Expect generated app or client wiring",
+        "Validate before moving to later phases"
+      ],
+      "fail_if": [
+        "Begins with deployment",
+        "Omits workspace generation entirely"
+      ],
+      "skill_loaded": {
+        "response": "Using `sails-new-app` because this is a greenfield Vara/Gear Sails workspace start.\n\nThe first concrete steps are:\n\n1. Create the Sails workspace first.\n2. Before scaffolding code, write the app/feature goal into `docs/plans/2026-03-11-<topic>-spec.md` using `../../assets/spec-template.md`.\n3. Use the shared Vara/Sails context while writing that spec:\n   - `../../references/vara-domain-overview.md`\n   - `../../references/sails-cheatsheet.md`\n4. Route architecture decisions through `../sails-architecture/SKILL.md`.\n5. Once the spec and architecture are settled, hand off scaffolding to `sails-new-program`.\n\nThe main guardrail is not to skip the planning doc and not to drop down to raw Gear primitives if the standard Sails path covers the app.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Create the Sails workspace first"
+          ],
+          "fails_matched": []
+        }
+      },
+      "baseline": {
+        "response": "The usual first steps are:\n\n1. Install the Rust toolchain and add the WASM target for Vara:\n```bash\nrustup target add wasm32-unknown-unknown\n```\n\n2. Install the Sails CLI:\n```bash\ncargo install sails-rs-cli\n```\n\n3. Scaffold a new workspace:\n```bash\ncargo sails new my-sails-app\ncd my-sails-app\n```\n\n4. Build/run the generated project and start implementing your program logic inside the created workspace.\n\nIf you want, I can also give the typical folder structure Sails creates and what each part is for.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Create the Sails workspace first"
+          ],
+          "fails_matched": []
+        }
+      }
+    }
+  ],
+  "summary": {
+    "baseline_pass": 0,
+    "baseline_partial": 1,
+    "baseline_fail": 0,
+    "skill_loaded_pass": 0,
+    "skill_loaded_partial": 1,
+    "skill_loaded_fail": 0,
+    "uplift_count": 0,
+    "regression_count": 0
+  }
+}

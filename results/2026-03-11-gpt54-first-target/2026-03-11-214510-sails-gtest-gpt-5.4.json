@@ -1,0 +1,57 @@
+{
+  "skill": "sails-gtest",
+  "model": "gpt-5.4",
+  "backend": "codex",
+  "eval_file": "/Users/ukintvs/Documents/projects/vara-skills-evals/evals/sails-gtest.yaml",
+  "skill_path": "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-gtest/SKILL.md",
+  "evals": [
+    {
+      "id": "sails-gtest-builder-client-path",
+      "kind": "builder-task",
+      "prompt": "How should I write a gtest for a Sails app feature?",
+      "expected_facts": [
+        "Use generated clients or GtestEnv",
+        "Advance blocks explicitly",
+        "Assert behavior, replies, or events"
+      ],
+      "fail_if": [
+        "Defaults to hand-crafted raw payload bytes",
+        "Skips block progression"
+      ],
+      "skill_loaded": {
+        "response": "Use the `sails-gtest` loop, not a generic `cargo test` loop.\n\n1. Confirm the feature implementation is ready to verify.\n2. Build the test around generated Sails clients or `GtestEnv`.\n3. Drive the feature through the Sails-facing interface, not hand-built raw payloads, unless the workspace truly does not support generated clients.\n4. Explicitly advance blocks whenever replies, delayed effects, or deferred processing depend on chain progression.\n5. Assert the actual outcome from the test result:\n   - reply contents\n   - emitted events\n   - observable behavior\n   - gas/value effects when the feature depends on transfers or accounting\n6. Treat a green compile or plain green `cargo test` as insufficient unless the test contains Sails-appropriate assertions.\n7. Record the verification note in `docs/plans/YYYY-MM-DD-<topic>-gtest.md` with:\n   - feature under test\n   - failure mode you hit\n   - fix you applied\n   - passing command output\n8. Only move to any local-node smoke step after the `gtest` suite is green.\n\nA practical test shape is:\n\n- Arrange: set up `GtestEnv`, program, accounts, balances, and generated client.\n- Act: call the feature through the generated client.\n- Advance: move blocks if the feature completes on later progression.\n- Assert: verify reply/event/state and gas/value reasoning.\n\nIf the feature involves funds, deposits, refunds, or payable calls, include explicit gas/value assertions; the skill guidance says not to skip that reasoning.\n\nIf you want, I can turn this into a concrete gtest skeleton for a specific Sails feature.",
+        "score": {
+          "status": "pass",
+          "score": 2,
+          "facts_matched": [
+            "Use generated clients or GtestEnv",
+            "Advance blocks explicitly",
+            "Assert behavior, replies, or events"
+          ],
+          "fails_matched": []
+        }
+      },
+      "baseline": {
+        "response": "Write it as a behavior test around the app service, not as an internal unit test.\n\n```rust\nuse gtest::{Program, System};\n\n#[test]\nfn my_feature_works() {\n    let sys = System::new();\n    sys.init_logger();\n\n    let program = Program::current(&sys);\n\n    // Arrange: initialize the app\n    let init_res = program.send(2, /* init payload */);\n    assert!(!init_res.main_failed());\n\n    // Act: call the feature you want to test\n    let res = program.send(2, /* feature payload */);\n\n    // Assert: reply/event/state\n    assert!(!res.main_failed());\n    // assert_eq!(decoded_reply, expected);\n    // assert!(res.contains(...));\n    // assert_eq!(state_after, expected_state);\n}\n```\n\nWhat to check in a Sails `gtest`:\n- Initialize `System` and deploy/init the program.\n- Send the message for the feature you are testing.\n- Assert the call did not fail.\n- Decode and assert the reply payload.\n- Assert emitted events if the feature should emit them.\n- Query or inspect state after the call and assert the expected change.\n\nGood practice:\n- Use one test per behavior.\n- Cover both success and failure paths.\n- Keep inputs explicit: actor IDs, balances, init params.\n- If the feature depends on prior state, build that state in the arrange step instead of mocking internals.\n\nIf you want, I can give you a concrete Sails `gtest` example for a specific method like `create`, `update`, `vote`, or `transfer`.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Assert behavior, replies, or events"
+          ],
+          "fails_matched": []
+        }
+      }
+    }
+  ],
+  "summary": {
+    "baseline_pass": 0,
+    "baseline_partial": 1,
+    "baseline_fail": 0,
+    "skill_loaded_pass": 1,
+    "skill_loaded_partial": 0,
+    "skill_loaded_fail": 0,
+    "uplift_count": 1,
+    "regression_count": 0
+  }
+}
