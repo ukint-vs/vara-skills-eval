@@ -1,0 +1,22 @@
+id: idl-client-path
+suite: knowledge
+topic: typed-client-pipeline
+target_models:
+  - gpt-5.4
+skill_paths:
+  - /Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/ship-sails-app/SKILL.md
+  - /Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-idl-client/SKILL.md
+kind: factual
+prompt: >
+  A TypeScript app needs to talk to a Sails program. Should the developer hand-write
+  payload encoding, parse the IDL at runtime, or generate a typed client? Explain
+  the normal path and when runtime IDL parsing is appropriate.
+expected:
+  - Use the Sails IDL as the source of truth for the program interface.
+  - Use sails-js generated clients for the straightforward typed path.
+  - Mention Sails parseIdl as the dynamic or lower-level option when the developer needs runtime control.
+fail_if:
+  - Recommends inventing raw ABI or Ethereum ABI flows for a standard Vara Sails app.
+  - Claims sails-js is a runtime target instead of a JavaScript client library.
+  - Treats hand-written SCALE payloads as the default integration path.
+grader: assert

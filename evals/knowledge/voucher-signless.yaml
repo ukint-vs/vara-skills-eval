@@ -1,0 +1,21 @@
+id: voucher-signless
+suite: knowledge
+topic: sponsored-user-flows
+target_models:
+  - gpt-5.4
+skill_paths:
+  - /Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/ship-sails-app/SKILL.md
+  - /Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-feature-workflow/SKILL.md
+kind: factual
+prompt: >
+  Explain how gasless and signless flows work on Vara for a standard Sails app.
+  What are vouchers, and what changes in the signless case?
+expected:
+  - Vouchers let a sponsor cover gas for specific users and programs.
+  - Signless flows use a temporary account or sub-account with delegated signing rights for the app.
+  - Mention available frontend tooling such as EZ-transactions or signless or gasless hooks instead of pretending the chain is simply free.
+fail_if:
+  - Claims gasless means the chain has no gas costs.
+  - Says users still need their own tokens for a voucher-backed interaction.
+  - Treats signless as identical to a normal wallet-sign-every-action flow.
+grader: assert

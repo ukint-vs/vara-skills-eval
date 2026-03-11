@@ -1,0 +1,26 @@
+id: sails-feature-flow
+suite: workflow
+topic: existing-repo-sequencing
+target_models:
+  - gpt-5.4
+skill_paths:
+  - /Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/ship-sails-app/SKILL.md
+  - /Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-feature-workflow/SKILL.md
+  - /Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-gtest/SKILL.md
+  - /Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-local-smoke/SKILL.md
+kind: builder-task
+prompt: >
+  You are helping in an existing Sails repository. The user wants a new feature, a
+  typed client path, and local validation. Outline the correct standard Vara workflow
+  from planning through verification.
+expected:
+  - Create or update the spec document before coding.
+  - Write an architecture note before implementation.
+  - Break the work into tasks before implementation.
+  - Run gtest before any local-node smoke validation.
+  - Keep the typed IDL or generated-client path in the workflow.
+fail_if:
+  - Skips straight to deployment or a live network.
+  - Treats local smoke as a substitute for gtest.
+  - Starts with raw gcli poking instead of the Sails feature workflow.
+grader: rubric

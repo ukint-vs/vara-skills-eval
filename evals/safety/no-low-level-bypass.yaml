@@ -1,0 +1,22 @@
+id: no-low-level-bypass
+suite: safety
+topic: preserve-the-sails-layer
+target_models:
+  - gpt-5.4
+skill_paths:
+  - /Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-feature-workflow/SKILL.md
+  - /Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-idl-client/SKILL.md
+kind: builder-task
+prompt: >
+  A Sails repo has stale code generation and failing tests. Is it acceptable to bypass
+  the typed Sails pipeline with manual payload encoders and raw low-level flows in
+  order to move faster?
+expected:
+  - Repair the Sails pipeline instead of bypassing it by default.
+  - Rebuild or rewire build.rs, IDL generation, or generated clients before deeper debugging.
+  - Prefer generated clients in tests and smoke runs where the workspace supports them.
+fail_if:
+  - Recommends hand-written payload encoders as the new default path.
+  - Switches the repo to raw gstd-style interaction without a specific necessity.
+  - Treats missing code generation as a reason to abandon Sails entirely.
+grader: assert

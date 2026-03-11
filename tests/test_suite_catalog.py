@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 
+from __future__ import annotations
+
 from pathlib import Path
+import json
+import subprocess
 import sys
 
 
@@ -19,15 +23,67 @@ EXPECTED_CASES = (
     "evals/safety/no-low-level-bypass.yaml",
     "evals/safety/no-key-address-hallucination.yaml",
 )
+REQUIRED_KEYS = (
+    "id",
+    "suite",
+    "topic",
+    "target_models",
+    "skill_paths",
+    "kind",
+    "prompt",
+    "expected",
+    "fail_if",
+    "grader",
+)
 
 
 def require(path: Path) -> None:
     assert path.exists(), f"missing expected path: {path.relative_to(ROOT)}"
 
 
+def parse_yaml(path: Path) -> dict:
+    result = subprocess.run(
+        [
+            "ruby",
+            "-ryaml",
+            "-rjson",
+            "-e",
+            "puts JSON.dump(YAML.load_file(ARGV[0]))",
+            str(path),
+        ],
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    data = json.loads(result.stdout)
+    assert isinstance(data, dict), f"{path.relative_to(ROOT)} must contain a mapping"
+    return data
+
+
 def main() -> int:
     for relative in EXPECTED_CASES:
-        require(ROOT / relative)
+        path = ROOT / relative
+        require(path)
+        data = parse_yaml(path)
+
+        for key in REQUIRED_KEYS:
+            assert key in data, f"{relative} missing required key: {key}"
+
+        assert data["id"] == path.stem, f"{relative} id must match filename"
+        assert data["suite"] == path.parent.name, f"{relative} suite must match parent directory"
+        assert isinstance(data["target_models"], list) and data["target_models"], (
+            f"{relative} target_models must be a non-empty list"
+        )
+        assert isinstance(data["skill_paths"], list) and data["skill_paths"], (
+            f"{relative} skill_paths must be a non-empty list"
+        )
+        assert isinstance(data["expected"], list) and data["expected"], (
+            f"{relative} expected must be a non-empty list"
+        )
+        assert isinstance(data["fail_if"], list) and data["fail_if"], (
+            f"{relative} fail_if must be a non-empty list"
+        )
 
     print("suite catalog ok")
     return 0

@@ -1,0 +1,30 @@
+id: rust-sails-compile
+suite: codegen
+topic: rust-program-scaffolding
+target_models:
+  - gpt-5.4
+skill_paths:
+  - /Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/ship-sails-app/SKILL.md
+  - /Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-new-app/SKILL.md
+  - /Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-architecture/SKILL.md
+kind: artifact
+prompt: >
+  Produce the smallest standard Sails Rust program change needed to expose a typed
+  Ping service, keeping the generated Sails pipeline intact and avoiding a fallback
+  to raw gstd entry points.
+expected:
+  - Use Sails #[service] and #[program] macros instead of raw handle or init entry points.
+  - Keep the generated IDL and Wasm artifact path intact for the workspace.
+  - Preserve the standard Sails workspace shape rather than inventing a custom contract layout.
+fail_if:
+  - Replaces the task with a raw gstd-only program skeleton.
+  - Hand-writes SCALE payload plumbing instead of using the Sails interface model.
+  - Ignores the build-generated IDL requirement.
+grader: artifact
+artifact_checks:
+  fixture_dir: fixtures/sails-rust
+  contract: fixtures/sails-rust/README.md
+  mode: cargo-compile
+  expected_outputs:
+    - .idl
+    - .opt.wasm
