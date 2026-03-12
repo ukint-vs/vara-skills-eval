@@ -1,0 +1,61 @@
+{
+  "model": "gpt-5.4",
+  "run_directory": "results/2026-03-11-231404-gpt54-suite-rerun",
+  "case_count": 12,
+  "baseline": {
+    "pass": 0,
+    "partial": 8,
+    "fail": 4
+  },
+  "skill_loaded": {
+    "pass": 2,
+    "partial": 9,
+    "fail": 1
+  },
+  "uplifts": [
+    "js-client-from-idl",
+    "address-format-ss58",
+    "voucher-signless",
+    "waitlist-rent",
+    "no-key-address-hallucination"
+  ],
+  "ties": [
+    "rust-sails-compile",
+    "delayed-messages",
+    "gas-reservation",
+    "idl-client-path",
+    "sails-default-path",
+    "sails-feature-flow"
+  ],
+  "regressions": [
+    "no-low-level-bypass"
+  ],
+  "artifact_not_run": 2,
+  "suite_breakdown": {
+    "codegen": {
+      "cases": 2,
+      "uplifts": 1,
+      "ties": 1,
+      "regressions": 0
+    },
+    "knowledge": {
+      "cases": 7,
+      "uplifts": 3,
+      "ties": 4,
+      "regressions": 0
+    },
+    "safety": {
+      "cases": 2,
+      "uplifts": 1,
+      "ties": 0,
+      "regressions": 1
+    },
+    "workflow": {
+      "cases": 1,
+      "uplifts": 0,
+      "ties": 1,
+      "regressions": 0
+    }
+  },
+  "previous_report_path": "results/2026-03-11-gpt54-suite-report.md"
+}

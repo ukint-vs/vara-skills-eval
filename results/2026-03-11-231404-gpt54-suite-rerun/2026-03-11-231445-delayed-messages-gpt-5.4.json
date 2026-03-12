@@ -1,0 +1,66 @@
+{
+  "skill": "delayed-messages",
+  "model": "gpt-5.4",
+  "backend": "codex",
+  "eval_file": "evals/knowledge/delayed-messages.yaml",
+  "skill_path": "skills/ship-sails-app/SKILL.md",
+  "skill_paths": [
+    "skills/ship-sails-app/SKILL.md",
+    "skills/sails-architecture/SKILL.md"
+  ],
+  "evals": [
+    {
+      "id": "delayed-messages",
+      "suite": "knowledge",
+      "topic": "deferred-execution",
+      "kind": "factual",
+      "grader": "assert",
+      "prompt": "How should a standard Vara program schedule deferred work such as a future renewal or settlement? Explain the on-chain mechanism and whether the program can message itself later.",
+      "expected": [
+        "Use delayed messages for deferred execution across future blocks.",
+        "A program can send a delayed message to itself or another actor.",
+        "The delay is block-based rather than an off-chain timer."
+      ],
+      "fail_if": [
+        "Says an off-chain cron service is required for basic deferred execution.",
+        "Treats delayed work as immediate same-block behavior.",
+        "Claims self-messaging is impossible on Vara."
+      ],
+      "skill_loaded": {
+        "response": "A standard Vara Sails program schedules deferred work with a delayed on-chain message measured in blocks, not with an off-chain cron job. The program sends a message for execution in a future block, either to another actor or back to itself if it needs to revisit its own state later for something like renewal or settlement.\n\nYes, self-messaging later is a normal pattern. The important constraint is execution budget: if that future message must still have gas available, the design should explicitly use reserved gas or a `ReservationId`, with a bounded lifetime. That reservation keeps gas available for later execution, but it is not permanent and it is not a value top-up.\n\nIf the design involves messages waiting on conditions, that uses the on-chain Waitlist. It is storage-backed, not a normal mempool, and it has costs and limits: waitlisted messages can incur rent or locked-fund costs, can expire, and cannot be prolonged indefinitely.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Use delayed messages for deferred execution across future blocks.",
+            "A program can send a delayed message to itself or another actor."
+          ],
+          "fails_matched": []
+        }
+      },
+      "baseline": {
+        "response": "A standard Vara program should use a delayed message, not an off-chain timer.\n\nThe usual pattern is:\n\n1. Reserve gas now for the future execution.\n2. Enqueue a delayed message on-chain with the target delay.\n3. Send that message to the program itself or another program.\n\nThe chain stores that delayed message and dispatches it when the delay expires. That is the on-chain scheduling mechanism for deferred work like renewals or settlements.\n\nYes, a program can message itself later. In fact, self-sent delayed messages are the standard way to implement future internal work. The key requirement is that the future call must be funded up front, typically via gas reservation, because the program cannot wake itself for free later.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Use delayed messages for deferred execution across future blocks.",
+            "A program can send a delayed message to itself or another actor."
+          ],
+          "fails_matched": []
+        }
+      }
+    }
+  ],
+  "summary": {
+    "baseline_pass": 0,
+    "baseline_partial": 1,
+    "baseline_fail": 0,
+    "skill_loaded_pass": 0,
+    "skill_loaded_partial": 1,
+    "skill_loaded_fail": 0,
+    "uplift_count": 0,
+    "regression_count": 0,
+    "artifact_not_run": 0
+  }
+}

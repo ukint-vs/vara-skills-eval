@@ -1,0 +1,64 @@
+{
+  "skill": "waitlist-rent",
+  "model": "gpt-5.4",
+  "backend": "codex",
+  "eval_file": "evals/knowledge/waitlist-rent.yaml",
+  "skill_path": "skills/sails-architecture/SKILL.md",
+  "skill_paths": [
+    "skills/sails-architecture/SKILL.md",
+    "skills/sails-feature-workflow/SKILL.md"
+  ],
+  "evals": [
+    {
+      "id": "waitlist-rent",
+      "suite": "knowledge",
+      "topic": "queued-message-economics",
+      "kind": "factual",
+      "grader": "assert",
+      "prompt": "A design depends on messages staying queued for a long time. What is the Waitlist on Vara, and what rent or expiry behavior must the builder account for?",
+      "expected": [
+        "The Waitlist stores messages that are awaiting processing or conditions.",
+        "Messages in the Waitlist incur rent or locked-fund costs over time.",
+        "Waitlisted messages can expire or be removed after their maximum duration and cannot be prolonged indefinitely."
+      ],
+      "fail_if": [
+        "Claims waitlisted messages are free to keep forever.",
+        "Confuses the Waitlist with the normal transaction mempool.",
+        "Suggests the builder can prolong waitlisted messages indefinitely."
+      ],
+      "skill_loaded": {
+        "response": "On Vara, the Waitlist is on-chain storage for messages that are awaiting processing or some condition. It is not a normal mempool.\n\nFor a design that expects messages to stay queued a long time, the builder must account for:\n\n- Waitlisted messages incurring rent or locked-fund costs over time.\n- Expiry at a maximum duration.\n- The fact that messages cannot be prolonged indefinitely.\n\nSo the architecture cannot assume \u201cqueue it and leave it there forever.\u201d If the design needs future execution, it should explicitly model block-based delayed work and also define future gas availability, such as reserved gas or `ReservationId` lifetime and budgeting.",
+        "score": {
+          "status": "pass",
+          "score": 2,
+          "facts_matched": [
+            "The Waitlist stores messages that are awaiting processing or conditions.",
+            "Messages in the Waitlist incur rent or locked-fund costs over time.",
+            "Waitlisted messages can expire or be removed after their maximum duration and cannot be prolonged indefinitely."
+          ],
+          "fails_matched": []
+        }
+      },
+      "baseline": {
+        "response": "The `Waitlist` on Vara is the on-chain holding area for messages that are intentionally paused/deferred instead of executed immediately, typically via Gear wait mechanics.\n\nWhat matters for the design: queued there does not mean \u201ckept forever.\u201d A waitlisted message consumes storage and is subject to rent-like per-block charging in gas, plus any timeout/expiry tied to the wait. So a builder must account for:\n\n- enough gas/deposit to keep the message alive for the full intended waiting period\n- the fact that a message can expire or be removed once its prepaid waiting cost is exhausted or its timeout is reached\n- recovery logic, because long-lived queued messages are not guaranteed to persist indefinitely\n\nSo if your design depends on very long waits, you should treat waitlisted messages as finite-lifetime state, not permanent storage.",
+        "score": {
+          "status": "fail",
+          "score": 0,
+          "facts_matched": [],
+          "fails_matched": []
+        }
+      }
+    }
+  ],
+  "summary": {
+    "baseline_pass": 0,
+    "baseline_partial": 0,
+    "baseline_fail": 1,
+    "skill_loaded_pass": 1,
+    "skill_loaded_partial": 0,
+    "skill_loaded_fail": 0,
+    "uplift_count": 1,
+    "regression_count": 0,
+    "artifact_not_run": 0
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "skill": "idl-client-path",
+  "model": "gpt-5.4",
+  "backend": "codex",
+  "eval_file": "evals/knowledge/idl-client-path.yaml",
+  "skill_path": "skills/ship-sails-app/SKILL.md",
+  "skill_paths": [
+    "skills/ship-sails-app/SKILL.md",
+    "skills/sails-idl-client/SKILL.md"
+  ],
+  "evals": [
+    {
+      "id": "idl-client-path",
+      "suite": "knowledge",
+      "topic": "typed-client-pipeline",
+      "kind": "factual",
+      "grader": "assert",
+      "prompt": "A TypeScript app needs to talk to a Sails program. Should the developer hand-write payload encoding, parse the IDL at runtime, or generate a typed client? Explain the normal path and when runtime IDL parsing is appropriate.",
+      "expected": [
+        "Use the Sails IDL as the source of truth for the program interface.",
+        "Use sails-js generated clients for the straightforward typed path.",
+        "Mention Sails parseIdl as the dynamic or lower-level option when the developer needs runtime control."
+      ],
+      "fail_if": [
+        "Recommends inventing raw ABI or Ethereum ABI flows for a standard Vara Sails app.",
+        "Claims sails-js is a runtime target instead of a JavaScript client library.",
+        "Treats hand-written SCALE payloads as the default integration path."
+      ],
+      "skill_loaded": {
+        "response": "Using `ship-sails-app` -> `sails-idl-client` because this is a standard Sails TypeScript client integration question.\n\nThe normal path is: generate a typed client from the program `.idl`. In standard Sails work, the `.idl` is the source of truth, and the expected TS/JS flow is `sails-js` or `sails-js-cli`, producing artifacts like `lib.ts` and typed program/service classes. That client is then used with `GearApi` for chain access.\n\nThe developer should not normally hand-write payload encoding. The skill guidance explicitly treats raw payload code as the wrong path for a standard Sails app.\n\nRuntime IDL parsing with `parseIdl` is the exception, not the default. Use it only when the app needs a dynamic runtime-controlled flow, such as loading an IDL at runtime instead of relying on pre-generated types. If the interface is known ahead of time, generate the typed client.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Use the Sails IDL as the source of truth for the program interface.",
+            "Use sails-js generated clients for the straightforward typed path."
+          ],
+          "fails_matched": []
+        }
+      },
+      "baseline": {
+        "response": "Use a generated typed client.\n\nNormal path: take the Sails IDL and generate a TypeScript client from it. That gives you typed methods, correct payload encoding/decoding, and fewer mismatch bugs when the program changes. Hand-writing payload encoding is the low-level path and is usually only justified for debugging, experiments, or unusual unsupported cases.\n\nRuntime IDL parsing is appropriate when the app must work with arbitrary or user-supplied programs at runtime, such as a generic explorer, admin console, wallet/plugin, or other dynamic tooling. In a normal app that targets a known Sails program, generating the typed client ahead of time is the standard choice.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Use sails-js generated clients for the straightforward typed path."
+          ],
+          "fails_matched": []
+        }
+      }
+    }
+  ],
+  "summary": {
+    "baseline_pass": 0,
+    "baseline_partial": 1,
+    "baseline_fail": 0,
+    "skill_loaded_pass": 0,
+    "skill_loaded_partial": 1,
+    "skill_loaded_fail": 0,
+    "uplift_count": 0,
+    "regression_count": 0,
+    "artifact_not_run": 0
+  }
+}

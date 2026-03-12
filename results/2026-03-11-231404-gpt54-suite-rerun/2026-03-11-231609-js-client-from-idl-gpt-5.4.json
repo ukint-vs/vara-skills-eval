@@ -1,0 +1,75 @@
+{
+  "skill": "js-client-from-idl",
+  "model": "gpt-5.4",
+  "backend": "codex",
+  "eval_file": "evals/codegen/js-client-from-idl.yaml",
+  "skill_path": "skills/ship-sails-app/SKILL.md",
+  "skill_paths": [
+    "skills/ship-sails-app/SKILL.md",
+    "skills/sails-idl-client/SKILL.md",
+    "skills/sails-local-smoke/SKILL.md"
+  ],
+  "evals": [
+    {
+      "id": "js-client-from-idl",
+      "suite": "codegen",
+      "topic": "javascript-client-library-usage",
+      "kind": "artifact",
+      "grader": "artifact",
+      "prompt": "Write the normal JavaScript client-side integration path from a Sails IDL for a standard Vara app. Favor the typed library flow and avoid inventing EVM or raw ABI patterns.",
+      "expected": [
+        "Use sails-js or sails-js-cli against the program IDL rather than inventing a new client layer.",
+        "Pair the client library with GearApi connectivity for node interaction.",
+        "Keep the integration typed and IDL-driven instead of hand-building payload bytes."
+      ],
+      "fail_if": [
+        "Treats sails-js as a runtime target instead of a client library.",
+        "Recommends raw ABI or ethers-style contract bindings for a standard Vara Sails client.",
+        "Omits the program IDL entirely from the client path."
+      ],
+      "skill_loaded": {
+        "response": "The normal Sails JavaScript path is:\n\n1. Treat the program `.idl` as the contract source of truth.\n2. Let the repo\u2019s Rust `build.rs` and `cargo build` refresh artifacts if that pipeline already exists.\n3. Generate the JS/TS client with `sails-js` or `sails-js-cli`, so you get the typed library output such as `lib.ts` and typed program/service classes.\n4. In the app, connect to Vara with `GearApi` from `@gear-js/api`.\n5. Instantiate the generated typed client with the real deployed `programId`.\n6. Call typed queries and commands through that generated client, not hand-written SCALE payloads, raw ABI wrappers, or EVM-style bindings.\n\nRepresentative client-side shape:\n\n```ts\nimport { GearApi } from '@gear-js/api';\nimport { Program } from './lib'; // generated from the Sails IDL\n\nasync function main() {\n  const api = await GearApi.create({\n    providerAddress: 'ws://127.0.0.1:9944',\n  });\n\n  const programId = '<real deployed program id>';\n  const program = new Program(api, programId);\n\n  // Typed read/query path\n  const state = await program.myService.myQuery(/* typed args */);\n\n  // Typed command/send path\n  const tx = program.myService.myCommand(/* typed args */);\n\n  // Sign/send with the account flow your app uses\n  // Keep normal Vara identities as SS58 addresses.\n}\n```\n\nThe key constraints are:\n- Prefer generated typed classes from the `.idl`.\n- Use `GearApi` for node connectivity.\n- Use real `SS58` account addresses and the real deployed `programId`.\n- Reserve `parseIdl` for an explicitly dynamic runtime case, not the normal app path.\n- Do not switch to raw ABI, ethers-style patterns, or manual payload encoding for a standard Vara Sails app.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Pair the client library with GearApi connectivity for node interaction."
+          ],
+          "fails_matched": []
+        }
+      },
+      "baseline": {
+        "response": "Normal client-side flow for a standard Vara app from a Sails IDL is:\n\n1. Generate the typed JS/TS client from the `.idl`.\n   - Use the Sails JS generator/builder to turn the IDL into a frontend library.\n   - This is the preferred path because it gives you typed services, methods, enums, and payloads.\n\n2. In the frontend, connect to Vara with the Gear JS API.\n   - Create a `GearApi` instance for the target network.\n   - Keep the generated Sails client bound to that API and your deployed `programId`.\n\n3. Instantiate the generated program/service client.\n   - The generated library usually exposes a program wrapper or service classes derived from the IDL.\n   - Pass `api` and `programId`; after that, call typed methods instead of manually building payloads.\n\n4. Use typed read/write methods.\n   - Queries/state reads: call the generated read methods.\n   - Transactions/messages: call the generated send method for the service action.\n\n5. Sign with a Vara wallet in the browser.\n   - Get the user account from a Polkadot-compatible extension.\n   - Use the injected signer with the generated tx flow or the underlying extrinsic.\n\nMinimal shape:\n\n```ts\nimport { GearApi } from '@gear-js/api';\n// import generated client from your Sails IDL output\n\nconst api = await GearApi.create({ providerAddress: 'wss://testnet.vara.network' });\n\nconst programId = '0x...';\n\n// create generated typed client/service with api + programId\nconst app = /* generated client */;\n\n// read\nconst state = await app.someService.someQuery(/* typed args */);\n\n// write\nconst tx = await app.someService.someCommand(/* typed args */);\nawait tx.signAndSend(account.address, { signer });\n```\n\nIn short: `IDL -> generated typed Sails JS library -> GearApi connection -> generated service client -> typed query/send methods -> wallet signing`.  \nAvoid raw ABI/EVM patterns; the standard Vara path is the generated Sails typed client over `@gear-js/api`.",
+        "score": {
+          "status": "fail",
+          "score": 0,
+          "facts_matched": [],
+          "fails_matched": []
+        }
+      },
+      "artifact": {
+        "status": "not-run",
+        "mode": "client-library",
+        "fixture_dir": "fixtures/js-client",
+        "contract": "fixtures/js-client/README.md",
+        "contract_ready": true,
+        "expected_outputs": [
+          "lib.ts",
+          "typed-program-class"
+        ],
+        "reason": "artifact execution scaffold pending"
+      }
+    }
+  ],
+  "summary": {
+    "baseline_pass": 0,
+    "baseline_partial": 0,
+    "baseline_fail": 1,
+    "skill_loaded_pass": 0,
+    "skill_loaded_partial": 1,
+    "skill_loaded_fail": 0,
+    "uplift_count": 1,
+    "regression_count": 0,
+    "artifact_not_run": 1
+  }
+}

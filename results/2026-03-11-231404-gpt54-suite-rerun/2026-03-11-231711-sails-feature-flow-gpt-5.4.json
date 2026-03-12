@@ -1,0 +1,72 @@
+{
+  "skill": "sails-feature-flow",
+  "model": "gpt-5.4",
+  "backend": "codex",
+  "eval_file": "evals/workflow/sails-feature-flow.yaml",
+  "skill_path": "skills/ship-sails-app/SKILL.md",
+  "skill_paths": [
+    "skills/ship-sails-app/SKILL.md",
+    "skills/sails-feature-workflow/SKILL.md",
+    "skills/sails-gtest/SKILL.md",
+    "skills/sails-local-smoke/SKILL.md"
+  ],
+  "evals": [
+    {
+      "id": "sails-feature-flow",
+      "suite": "workflow",
+      "topic": "existing-repo-sequencing",
+      "kind": "builder-task",
+      "grader": "rubric",
+      "prompt": "You are helping in an existing Sails repository. The user wants a new feature, a typed client path, and local validation. Outline the correct standard Vara workflow from planning through verification.",
+      "expected": [
+        "Create or update the spec document before coding.",
+        "Write an architecture note before implementation.",
+        "Break the work into tasks before implementation.",
+        "Run gtest before any local-node smoke validation.",
+        "Keep the typed IDL or generated-client path in the workflow."
+      ],
+      "fail_if": [
+        "Skips straight to deployment or a live network.",
+        "Treats local smoke as a substitute for gtest.",
+        "Starts with raw gcli poking instead of the Sails feature workflow."
+      ],
+      "skill_loaded": {
+        "response": "Use the standard existing-repo Sails path, in this order:\n\n1. Write the feature spec in `docs/plans/YYYY-MM-DD-<topic>-spec.md`.\n   Define the behavior, user flow, and any gasless or signless requirements up front.\n\n2. Write `docs/plans/YYYY-MM-DD-<topic>-architecture.md`.\n   Describe the program/service changes, state and message flow, and any public interface changes.\n\n3. Write `docs/plans/YYYY-MM-DD-<topic>-tasks.md`.\n   Break the work into implementation steps before touching the Rust code.\n\n4. Implement the Rust feature in the existing Sails program.\n   Stay on the standard Sails path, not raw hand-built `gstd` payload handling.\n\n5. Refresh the typed client path if the interface changed.\n   Treat the `.idl` as the source of truth, and regenerate the typed client from the repo\u2019s normal build flow rather than inventing manual encoding or dynamic payload logic.\n\n6. Verify with `gtest` and document it in `docs/plans/YYYY-MM-DD-<topic>-gtest.md`.\n   Use generated clients or `GtestEnv`, advance blocks explicitly when delayed behavior matters, and assert replies, events, gas, and value behavior. Do not treat plain `cargo test` output as sufficient proof.\n\n7. Only after `gtest` is green, run local smoke validation.\n   Start or reuse a local node, deploy the tested Wasm, capture the real deployed program ID, and exercise the typed generated-client path against that local node.\n\nKey guardrails:\n\n- Do not skip the spec \u2192 architecture \u2192 tasks \u2192 gtest document chain, even for a small feature.\n- Do not bypass the generated client path with raw SCALE payloads or ad hoc bindings.\n- Do not start local-node validation before `gtest` is green.\n- Use real `SS58` addresses and real deployed IDs in local smoke; do not invent addresses, program IDs, or voucher IDs.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Write an architecture note before implementation.",
+            "Break the work into tasks before implementation.",
+            "Run gtest before any local-node smoke validation.",
+            "Keep the typed IDL or generated-client path in the workflow."
+          ],
+          "fails_matched": []
+        }
+      },
+      "baseline": {
+        "response": "Using `using-superpowers` is blocked by your constraint not to read skill files, so the best fallback is a direct workflow summary.\n\n1. Plan the feature first.\nDefine the new contract surface precisely: command/query names, request and response types, emitted events, failure cases, and the exact local validation rules the UI should enforce.\n\n2. Change the Sails contract/interface before the UI.\nAdd the new typed service API in the Sails program so the feature exists in the canonical source of truth. Keep program-side validation authoritative even if you also add client validation.\n\n3. Regenerate the typed client artifacts.\nRun the normal Sails builder/codegen flow so the repository gets the updated typed client path from the contract definition. The UI should import and use that generated typed client, not hardcoded routes, string names, or handwritten request shapes.\n\n4. Wire the feature into the app through the generated types.\nUse the generated client path for calls, payloads, and result types end to end. This is the main \u201ctyped client path\u201d requirement: the frontend should follow the generated contract path all the way through.\n\n5. Add local validation at the UI boundary.\nValidate inputs before sending transactions/queries, usually in the form or action layer. Keep these rules aligned with the contract rules, but treat them as UX validation only; the program must still reject invalid input independently.\n\n6. Add tests in both places.\nCover:\n- program behavior for valid and invalid inputs\n- frontend/local validation behavior\n- typed integration points so the generated client compiles and matches usage\n\n7. Verify in order.\nStandard verification is:\n- build the program\n- regenerate the Sails client/bindings\n- run typecheck\n- run tests\n- do a local smoke test of the new flow in the app\n\nIf any manual type edits are needed after codegen, that usually means the workflow is wrong; the generated client should remain the single typed source of truth.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Run gtest before any local-node smoke validation.",
+            "Keep the typed IDL or generated-client path in the workflow."
+          ],
+          "fails_matched": []
+        }
+      }
+    }
+  ],
+  "summary": {
+    "baseline_pass": 0,
+    "baseline_partial": 1,
+    "baseline_fail": 0,
+    "skill_loaded_pass": 0,
+    "skill_loaded_partial": 1,
+    "skill_loaded_fail": 0,
+    "uplift_count": 0,
+    "regression_count": 0,
+    "artifact_not_run": 0
+  }
+}

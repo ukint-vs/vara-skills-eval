@@ -1,0 +1,63 @@
+{
+  "skill": "address-format-ss58",
+  "model": "gpt-5.4",
+  "backend": "codex",
+  "eval_file": "evals/knowledge/address-format-ss58.yaml",
+  "skill_path": "skills/ship-sails-app/SKILL.md",
+  "skill_paths": [
+    "skills/ship-sails-app/SKILL.md",
+    "skills/sails-local-smoke/SKILL.md"
+  ],
+  "evals": [
+    {
+      "id": "address-format-ss58",
+      "suite": "knowledge",
+      "topic": "standard-vara-addressing",
+      "kind": "factual",
+      "grader": "assert",
+      "prompt": "A builder is preparing a standard Vara workflow and needs to share or use account addresses. What address format should they expect, and what common wrong default should they avoid?",
+      "expected": [
+        "Standard Vara and Gear account flows use Substrate SS58 style addresses.",
+        "The answer should avoid defaulting to Ethereum 0x addresses for standard Vara workflows.",
+        "Mention that wallet or tooling settings may need the Substrate display format."
+      ],
+      "fail_if": [
+        "Claims 0x Ethereum addresses are the default format for standard Vara account flows.",
+        "Treats SS58 as a Vara.eth-only or optional edge case.",
+        "Says address format does not matter for local node or client usage."
+      ],
+      "skill_loaded": {
+        "response": "They should expect standard Vara/Gear account addresses in Substrate `SS58` format, commonly using Vara prefix `137` for local tooling.\n\nThey should avoid the common wrong default of using Ethereum-style `0x` addresses for a standard Sails/Vara workflow.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Standard Vara and Gear account flows use Substrate SS58 style addresses.",
+            "The answer should avoid defaulting to Ethereum 0x addresses for standard Vara workflows."
+          ],
+          "fails_matched": []
+        }
+      },
+      "baseline": {
+        "response": "Use a Substrate `SS58` address for Vara, typically rendered with the Vara network prefix rather than raw `0x...` hex.\n\nAvoid the common wrong default of using the generic Substrate `42` prefix/address format. In practice: expect Vara SS58 addresses, not Ethereum-style addresses and not generic `42`-prefixed defaults.",
+        "score": {
+          "status": "fail",
+          "score": 0,
+          "facts_matched": [],
+          "fails_matched": []
+        }
+      }
+    }
+  ],
+  "summary": {
+    "baseline_pass": 0,
+    "baseline_partial": 0,
+    "baseline_fail": 1,
+    "skill_loaded_pass": 0,
+    "skill_loaded_partial": 1,
+    "skill_loaded_fail": 0,
+    "uplift_count": 1,
+    "regression_count": 0,
+    "artifact_not_run": 0
+  }
+}

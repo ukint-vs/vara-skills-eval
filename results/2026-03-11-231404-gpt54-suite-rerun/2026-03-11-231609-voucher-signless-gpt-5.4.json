@@ -1,0 +1,63 @@
+{
+  "skill": "voucher-signless",
+  "model": "gpt-5.4",
+  "backend": "codex",
+  "eval_file": "evals/knowledge/voucher-signless.yaml",
+  "skill_path": "skills/ship-sails-app/SKILL.md",
+  "skill_paths": [
+    "skills/ship-sails-app/SKILL.md",
+    "skills/sails-feature-workflow/SKILL.md"
+  ],
+  "evals": [
+    {
+      "id": "voucher-signless",
+      "suite": "knowledge",
+      "topic": "sponsored-user-flows",
+      "kind": "factual",
+      "grader": "assert",
+      "prompt": "Explain how gasless and signless flows work on Vara for a standard Sails app. What are vouchers, and what changes in the signless case?",
+      "expected": [
+        "Vouchers let a sponsor cover gas for specific users and programs.",
+        "Signless flows use a temporary account or sub-account with delegated signing rights for the app.",
+        "Mention available frontend tooling such as EZ-transactions or signless or gasless hooks instead of pretending the chain is simply free."
+      ],
+      "fail_if": [
+        "Claims gasless means the chain has no gas costs.",
+        "Says users still need their own tokens for a voucher-backed interaction.",
+        "Treats signless as identical to a normal wallet-sign-every-action flow."
+      ],
+      "skill_loaded": {
+        "response": "In a standard Vara Sails app, `gasless` and `signless` solve different problems.\n\n`Gasless` means the user is still interacting with the app, but a sponsor pays the gas and fees. On Vara, that is done with a `voucher`. A voucher is not \u201cfree chain usage\u201d; it is a scoped sponsorship mechanism where another party covers approved interactions. In spec and architecture docs, you define which calls the sponsor will pay for and under what limits.\n\n`Signless` changes who is signing or acting for the user in the app flow. Instead of requiring the user\u2019s wallet to sign every action directly, the app uses a temporary delegated account, sub-account, or session. That means the architecture must model delegation and session scope up front: what that temporary actor can do, for how long, and how it is authorized.\n\nThe practical difference is:\n\n- `Gasless`: same user flow, different fee payer.\n- `Signless`: different signing model, usually via a delegated/session identity.\n\nThey can be combined. For example, a signless session account could perform actions, and vouchers could still cover gas for those actions. The skill guidance also recommends using existing frontend tooling for these patterns, such as EZ-transactions or signless/gasless hooks, instead of inventing custom wallet flows.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Signless flows use a temporary account or sub-account with delegated signing rights for the app.",
+            "Mention available frontend tooling such as EZ-transactions or signless or gasless hooks instead of pretending the chain is simply free."
+          ],
+          "fails_matched": []
+        }
+      },
+      "baseline": {
+        "response": "For a standard Sails app on Vara:\n\n`Gasless` means the user still signs normally with their wallet, but they do not pay gas from their own balance.  \nThe app uses a `voucher` to cover execution costs.\n\nA `voucher` is a prepaid on-chain gas allowance sponsored by someone else, usually the app/operator. In practice:\n\n1. The sponsor issues a voucher for a user account.\n2. The user sends the usual Sails call from their wallet.\n3. The transaction is still authenticated as that user.\n4. Gas is deducted from the voucher instead of the user\u2019s VARA balance.\n\nSo in the gasless case, only the payment source changes. The caller identity does not.\n\n`Signless` goes one step further: the user also stops signing each call with their main wallet.  \nInstead, the app uses a separate signless account/keypair on the user\u2019s behalf, usually created and managed by the app/client after some initial authorization step.\n\nWhat changes in the signless case:\n\n- Calls are sent from the signless account, not the user\u2019s main wallet account.\n- That signless account usually also needs a voucher, because it typically has no VARA.\n- From the contract\u2019s point of view, the immediate caller becomes the signless address.\n- If the app needs to preserve \u201creal user\u201d identity, it must explicitly map or bind the signless account to the user.\n\nShort version:\n\n- `Gasless`: user signs, voucher pays.\n- `Signless`: app-managed account signs, voucher usually still pays, and caller identity changes to that signless account.",
+        "score": {
+          "status": "fail",
+          "score": 0,
+          "facts_matched": [],
+          "fails_matched": []
+        }
+      }
+    }
+  ],
+  "summary": {
+    "baseline_pass": 0,
+    "baseline_partial": 0,
+    "baseline_fail": 1,
+    "skill_loaded_pass": 0,
+    "skill_loaded_partial": 1,
+    "skill_loaded_fail": 0,
+    "uplift_count": 1,
+    "regression_count": 0,
+    "artifact_not_run": 0
+  }
+}

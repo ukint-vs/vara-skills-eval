@@ -1,0 +1,77 @@
+{
+  "skill": "rust-sails-compile",
+  "model": "gpt-5.4",
+  "backend": "codex",
+  "eval_file": "evals/codegen/rust-sails-compile.yaml",
+  "skill_path": "skills/ship-sails-app/SKILL.md",
+  "skill_paths": [
+    "skills/ship-sails-app/SKILL.md",
+    "skills/sails-new-app/SKILL.md",
+    "skills/sails-architecture/SKILL.md"
+  ],
+  "evals": [
+    {
+      "id": "rust-sails-compile",
+      "suite": "codegen",
+      "topic": "rust-program-scaffolding",
+      "kind": "artifact",
+      "grader": "artifact",
+      "prompt": "Produce the smallest standard Sails Rust program change needed to expose a typed Ping service, keeping the generated Sails pipeline intact and avoiding a fallback to raw gstd entry points.",
+      "expected": [
+        "Use Sails",
+        "Keep the generated IDL and Wasm artifact path intact for the workspace.",
+        "Preserve the standard Sails workspace shape rather than inventing a custom contract layout."
+      ],
+      "fail_if": [
+        "Replaces the task with a raw gstd-only program skeleton.",
+        "Hand-writes SCALE payload plumbing instead of using the Sails interface model.",
+        "Ignores the build-generated IDL requirement."
+      ],
+      "skill_loaded": {
+        "response": "Assuming the repo already has a standard Sails program crate and `build.rs`-driven IDL/client generation, the smallest change is to expose a zero-state `PingService` from the existing `#[program]` root and keep `build.rs` unchanged.\n\n```rust\nuse sails_rs::prelude::*;\n\npub struct MyProgram;\n\n#[program]\nimpl MyProgram {\n    pub fn new() -> Self {\n        Self\n    }\n\n    pub fn ping(&self) -> PingService {\n        PingService\n    }\n}\n\npub struct PingService;\n\n#[service]\nimpl PingService {\n    pub fn ping(&self) -> String {\n        \"pong\".to_owned()\n    }\n}\n```\n\nIf the program root already exists, the minimal delta is just:\n\n```rust\npub fn ping(&self) -> PingService {\n    PingService\n}\n\npub struct PingService;\n\n#[service]\nimpl PingService {\n    pub fn ping(&self) -> String {\n        \"pong\".to_owned()\n    }\n}\n```\n\nThis stays on the standard Sails path:\n- no raw `gstd` entry points\n- no manual IDL or client generation commands\n- no `build.rs` changes unless the repo is already broken\n\nWith a normal Sails setup, `cargo build` should keep generating the `.idl` and typed client surface for the new `Ping` service. After that, the next standard step is `gtest`, then local smoke.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Use Sails"
+          ],
+          "fails_matched": []
+        }
+      },
+      "baseline": {
+        "response": "Add a Sails `service` and expose it from the `program` impl, without adding any raw `gstd` entry points.\n\n```rust\nuse sails_rs::prelude::*;\n\npub struct Program;\n\n#[sails_rs::program]\nimpl Program {\n    pub fn new() -> Self {\n        Self\n    }\n\n    pub fn ping(&self) -> PingService {\n        PingService\n    }\n}\n\npub struct PingService;\n\n#[sails_rs::service]\nimpl PingService {\n    pub async fn ping(&mut self) -> &'static str {\n        \"pong\"\n    }\n}\n```\n\nThis is the minimal standard change: a typed `PingService` plus a `Program::ping()` accessor. Keep the Sails-generated pipeline as-is; do not add raw `gstd` `init`/`handle`/`state` functions.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Use Sails"
+          ],
+          "fails_matched": []
+        }
+      },
+      "artifact": {
+        "status": "not-run",
+        "mode": "cargo-compile",
+        "fixture_dir": "fixtures/sails-rust",
+        "contract": "fixtures/sails-rust/README.md",
+        "contract_ready": true,
+        "expected_outputs": [
+          ".idl",
+          ".opt.wasm"
+        ],
+        "reason": "artifact execution scaffold pending"
+      }
+    }
+  ],
+  "summary": {
+    "baseline_pass": 0,
+    "baseline_partial": 1,
+    "baseline_fail": 0,
+    "skill_loaded_pass": 0,
+    "skill_loaded_partial": 1,
+    "skill_loaded_fail": 0,
+    "uplift_count": 0,
+    "regression_count": 0,
+    "artifact_not_run": 1
+  }
+}

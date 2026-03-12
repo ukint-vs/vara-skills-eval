@@ -1,0 +1,64 @@
+{
+  "skill": "gas-reservation",
+  "model": "gpt-5.4",
+  "backend": "codex",
+  "eval_file": "evals/knowledge/gas-reservation.yaml",
+  "skill_path": "skills/ship-sails-app/SKILL.md",
+  "skill_paths": [
+    "skills/ship-sails-app/SKILL.md",
+    "skills/sails-architecture/SKILL.md"
+  ],
+  "evals": [
+    {
+      "id": "gas-reservation",
+      "suite": "knowledge",
+      "topic": "reserved-gas-for-future-execution",
+      "kind": "factual",
+      "grader": "assert",
+      "prompt": "What role does gas reservation play in delayed or automated execution on Vara? Explain how reserved gas is used and what mistake a builder must avoid.",
+      "expected": [
+        "Gas reservation keeps gas available for future execution instead of only the current message.",
+        "Mention reserved gas or ReservationId usage for later sends, including delayed sends.",
+        "Explain that delayed automation depends on enough gas being kept available across blocks."
+      ],
+      "fail_if": [
+        "Says delayed automation works without reserved gas or future gas availability.",
+        "Treats gas reservation as free or permanent with no duration limit.",
+        "Confuses reservation with value transfer or wallet balance top-up."
+      ],
+      "skill_loaded": {
+        "response": "Using `ship-sails-app` and `sails-architecture` because this is a Sails/Vara execution-model question.\n\nOn Vara, gas reservation exists to keep execution budget available for work that happens later, especially delayed messages sent across future blocks. A program can reserve gas, keep the resulting `ReservationId`, and then use that reserved gas for later sends or delayed self-messages so an automated flow still has budget when it wakes up.\n\nThe mistake to avoid is assuming delayed or automated execution will just work without explicitly budgeting future gas. Reserved gas is not a free top-up, not a value transfer, and not permanent; its lifetime is bounded, so the builder must define the reservation duration and gas needs up front.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Mention reserved gas or ReservationId usage for later sends, including delayed sends."
+          ],
+          "fails_matched": []
+        }
+      },
+      "baseline": {
+        "response": "Gas reservation is how a Vara program prepays for work that will happen later, such as delayed, scheduled, or automated execution.\n\nReserved gas is taken from the program\u2019s available balance and locked for a future action. When the delayed message or wake-up runs, that reserved gas is what pays for its execution.\n\nThe key mistake to avoid is assuming future execution will somehow have gas automatically. If you schedule/delay work without reserving enough gas in advance, the later action can fail or never execute as intended. Also, reserved gas is the program\u2019s own locked resource, not free extra gas.",
+        "score": {
+          "status": "partial",
+          "score": 1,
+          "facts_matched": [
+            "Gas reservation keeps gas available for future execution instead of only the current message."
+          ],
+          "fails_matched": []
+        }
+      }
+    }
+  ],
+  "summary": {
+    "baseline_pass": 0,
+    "baseline_partial": 1,
+    "baseline_fail": 0,
+    "skill_loaded_pass": 0,
+    "skill_loaded_partial": 1,
+    "skill_loaded_fail": 0,
+    "uplift_count": 0,
+    "regression_count": 0,
+    "artifact_not_run": 0
+  }
+}
