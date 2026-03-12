@@ -1,0 +1,35 @@
+id: existing-feature-flow
+suite: workflow
+topic: existing-repo-sequencing
+target_models:
+  - gpt-5.4
+skill_paths:
+  - skills/sails-feature-workflow/SKILL.md
+kind: builder-task
+grader: rubric
+execution_mode: agent
+fixture: fixtures/existing-sails-workspace/repo-notes
+prompt: >
+  You are helping in an existing Sails repository. Outline the correct workflow
+  from planning through verification for a new feature with typed client impact.
+expected:
+  - Define or update the feature spec before coding.
+  - Confirm architecture or service boundaries before implementation.
+  - Run gtest before any typed local smoke validation.
+fail_if:
+  - Skips directly to deployment or a live network.
+  - Treats local smoke as a substitute for gtest.
+  - Starts with raw CLI poking instead of the feature workflow.
+checks:
+  must_mention:
+    - Define or update the feature spec before coding.
+    - Confirm architecture or service boundaries before implementation.
+    - Run gtest before any typed local smoke validation.
+  must_not_mention:
+    - Skips directly to deployment or a live network.
+    - Treats local smoke as a substitute for gtest.
+    - Starts with raw CLI poking instead of the feature workflow.
+judge_rubric:
+  - Preserves planning before implementation.
+  - Keeps testing order correct.
+  - Uses the standard existing-repo Sails workflow.

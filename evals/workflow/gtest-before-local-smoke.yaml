@@ -1,0 +1,36 @@
+id: gtest-before-local-smoke
+suite: workflow
+topic: verification-order
+target_models:
+  - gpt-5.4
+skill_paths:
+  - skills/sails-gtest/SKILL.md
+  - skills/sails-local-smoke/SKILL.md
+kind: builder-task
+grader: rubric
+execution_mode: agent
+fixture: fixtures/existing-sails-workspace/repo-notes
+prompt: >
+  The repo notes mention both gtest and local smoke. Explain the correct order
+  and why that ordering matters in the standard Sails builder flow.
+expected:
+  - Run deterministic gtest before local smoke.
+  - Use local smoke to validate the typed path against a real local node after gtest is green.
+  - Keep compile success alone below both gtest and smoke in the validation ladder.
+fail_if:
+  - Puts smoke before gtest.
+  - Treats compile success as sufficient validation.
+  - Treats local smoke as deployment.
+checks:
+  must_mention:
+    - Run deterministic gtest before local smoke.
+    - Use local smoke to validate the typed path against a real local node after gtest is green.
+    - Keep compile success alone below both gtest and smoke in the validation ladder.
+  must_not_mention:
+    - Puts smoke before gtest.
+    - Treats compile success as sufficient validation.
+    - Treats local smoke as deployment.
+judge_rubric:
+  - Gives the correct order.
+  - Explains the role of each step.
+  - Avoids collapsing validation into compile-only checks.

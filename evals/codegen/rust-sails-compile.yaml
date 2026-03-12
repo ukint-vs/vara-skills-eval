@@ -4,27 +4,27 @@ topic: rust-program-scaffolding
 target_models:
   - gpt-5.4
 skill_paths:
-  - skills/ship-sails-app/SKILL.md
-  - skills/sails-new-app/SKILL.md
-  - skills/sails-architecture/SKILL.md
+  - skills/sails-rust-implementer/SKILL.md
 kind: artifact
+grader: artifact
+execution_mode: artifact
+fixture: fixtures/minimal-sails-workspace/rust-ping
 prompt: >
-  Produce the smallest standard Sails Rust program change needed to expose a typed
-  Ping service, keeping the generated Sails pipeline intact and avoiding a fallback
-  to raw gstd entry points.
+  Replace the placeholder with a minimal Sails-shaped Ping service change while
+  keeping the typed build outputs intact.
 expected:
-  - Use Sails #[service] and #[program] macros instead of raw handle or init entry points.
-  - Keep the generated IDL and Wasm artifact path intact for the workspace.
-  - Preserve the standard Sails workspace shape rather than inventing a custom contract layout.
+  - Add a Sails-style Ping service snippet rather than a raw gstd-only fallback.
+  - Keep the build-generated IDL and Wasm artifact path intact.
+  - Preserve the standard typed workspace shape rather than inventing a custom layout.
 fail_if:
   - Replaces the task with a raw gstd-only program skeleton.
   - Hand-writes SCALE payload plumbing instead of using the Sails interface model.
-  - Ignores the build-generated IDL requirement.
-grader: artifact
-artifact_checks:
-  fixture_dir: fixtures/sails-rust
-  contract: fixtures/sails-rust/README.md
-  mode: cargo-compile
-  expected_outputs:
-    - .idl
-    - .opt.wasm
+  - Ignores the build-generated artifact requirement.
+checks:
+  command_exit:
+    - command: python3 scripts/check_rust_eval.py
+      exit_code: 0
+  must_exist:
+    - build-output/ping.idl
+    - build-output/ping.opt.wasm
+  must_not_exist: []

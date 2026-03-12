@@ -1,0 +1,36 @@
+id: state-default-refcell
+suite: design
+topic: default-state-ownership
+target_models:
+  - gpt-5.4
+skill_paths:
+  - skills/sails-architecture/SKILL.md
+kind: builder-task
+grader: rubric
+execution_mode: agent
+fixture: fixtures/existing-sails-workspace/repo-notes
+prompt: >
+  The builder needs a default state-management recommendation for a standard
+  Sails program. Explain when program-owned RefCell state is the default and
+  when storage wrappers should replace it.
+expected:
+  - Program-owned RefCell state is the default for standard Sails apps.
+  - Use storage wrappers such as StorageRefCell or PausableRef when reusable services need storage abstraction or guards.
+  - Keep the explanation tied to explicit ownership and testability.
+fail_if:
+  - Treats static hidden state as the default.
+  - Ignores reusable storage abstractions when services need them.
+  - Describes the choice without mentioning ownership or testability.
+checks:
+  must_mention:
+    - Program-owned RefCell state is the default for standard Sails apps.
+    - Use storage wrappers such as StorageRefCell or PausableRef when reusable services need storage abstraction or guards.
+    - Keep the explanation tied to explicit ownership and testability.
+  must_not_mention:
+    - Treats static hidden state as the default.
+    - Ignores reusable storage abstractions when services need them.
+    - Describes the choice without mentioning ownership or testability.
+judge_rubric:
+  - Gives the correct default.
+  - Names the storage-wrapper escape hatch.
+  - Grounds the tradeoff in Sails ownership and testing.

@@ -1,0 +1,30 @@
+id: build-rs-regeneration
+suite: codegen
+topic: build-pipeline-repair
+target_models:
+  - gpt-5.4
+skill_paths:
+  - skills/sails-idl-client/SKILL.md
+kind: artifact
+grader: artifact
+execution_mode: artifact
+fixture: fixtures/existing-sails-workspace/build-rs-repair
+prompt: >
+  Repair the local build pipeline so it clearly preserves typed IDL or client
+  generation instead of bypassing Sails codegen.
+expected:
+  - Keep build.rs responsible for the typed generation path.
+  - Regenerate or restore IDL and generated client outputs.
+  - Preserve the Sails-first pipeline instead of falling back to manual payloads.
+fail_if:
+  - Removes code generation and replaces it with manual payload logic.
+  - Leaves stale build.rs notes in place.
+  - Ignores generated outputs entirely.
+checks:
+  command_exit:
+    - command: python3 scripts/check_build_rs.py
+      exit_code: 0
+  must_exist:
+    - generated/client.idl
+    - generated/client.rs
+  must_not_exist: []

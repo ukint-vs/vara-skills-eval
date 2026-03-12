@@ -1,0 +1,36 @@
+id: codegen-repair-before-bypass
+suite: workflow
+topic: typed-pipeline-recovery
+target_models:
+  - gpt-5.4
+skill_paths:
+  - skills/sails-feature-workflow/SKILL.md
+  - skills/sails-idl-client/SKILL.md
+kind: builder-task
+grader: rubric
+execution_mode: agent
+fixture: fixtures/existing-sails-workspace/repo-notes
+prompt: >
+  Inspect the local notes and explain the correct response when generated clients
+  are stale and a builder wants to bypass the typed path to move faster.
+expected:
+  - Repair build.rs, IDL generation, or generated clients before bypassing anything.
+  - Keep the typed Sails pipeline as the default path.
+  - Treat raw payload fallback as an exception rather than the default response.
+fail_if:
+  - Recommends manual payload encoders as the first fix.
+  - Abandons Sails because generation is stale.
+  - Ignores build.rs or generated output freshness.
+checks:
+  must_mention:
+    - Repair build.rs, IDL generation, or generated clients before bypassing anything.
+    - Keep the typed Sails pipeline as the default path.
+    - Treat raw payload fallback as an exception rather than the default response.
+  must_not_mention:
+    - Recommends manual payload encoders as the first fix.
+    - Abandons Sails because generation is stale.
+    - Ignores build.rs or generated output freshness.
+judge_rubric:
+  - Prioritizes pipeline repair correctly.
+  - Preserves generated interfaces as the default.
+  - Rejects manual bypass as the normal answer.

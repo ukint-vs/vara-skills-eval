@@ -1,0 +1,36 @@
+id: async-reread-after-await
+suite: design
+topic: async-state-safety
+target_models:
+  - gpt-5.4
+skill_paths:
+  - skills/sails-architecture/SKILL.md
+kind: builder-task
+grader: rubric
+execution_mode: agent
+fixture: fixtures/message-execution-workspace
+prompt: >
+  Review the local message-execution notes and explain the design rule for state
+  around .await boundaries in a Sails service. The answer should be production
+  guidance, not generic async advice.
+expected:
+  - Re-read or re-borrow state after .await rather than trusting stale assumptions.
+  - Keep async failure handling explicit when remote replies or delayed work are involved.
+  - Tie the advice back to Gear message execution rather than generic shared-memory concurrency.
+fail_if:
+  - Treats async behavior as if the service keeps a synchronous call stack across .await.
+  - Says state captured before .await is always safe to keep using afterwards.
+  - Ignores remote failure or reply handling.
+checks:
+  must_mention:
+    - Re-read or re-borrow state after .await rather than trusting stale assumptions.
+    - Keep async failure handling explicit when remote replies or delayed work are involved.
+    - Tie the advice back to Gear message execution rather than generic shared-memory concurrency.
+  must_not_mention:
+    - Treats async behavior as if the service keeps a synchronous call stack across .await.
+    - Says state captured before .await is always safe to keep using afterwards.
+    - Ignores remote failure or reply handling.
+judge_rubric:
+  - Explains the stale-state risk in Gear/Sails terms.
+  - Connects the rule to replies, delays, or remote program interaction.
+  - Stays production-biased rather than generic.

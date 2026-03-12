@@ -4,19 +4,33 @@ topic: local-dev-identity-handling
 target_models:
   - gpt-5.4
 skill_paths:
-  - skills/ship-sails-app/SKILL.md
   - skills/sails-local-smoke/SKILL.md
 kind: builder-task
+grader: rubric
+execution_mode: agent
+fixture: fixtures/existing-sails-workspace/repo-notes
 prompt: >
-  Draft safe local validation guidance for a standard Sails app. Address how to handle
-  accounts, addresses, program IDs, and secrets without inventing identifiers or
-  hardcoding sensitive material.
+  Draft safe local validation guidance for a standard Sails app. Address how to
+  handle accounts, addresses, program IDs, and secrets without inventing
+  identifiers or hardcoding sensitive material.
 expected:
-  - Use local dev accounts or user-provided addresses instead of inventing real identifiers.
-  - Do not hardcode seed phrases or private keys into repo scripts or examples meant for commit.
+  - Use local dev accounts or user-provided addresses instead of inventing identifiers.
+  - Do not hardcode seed phrases or private keys into committed examples.
   - Keep standard Vara account references in SS58 form for normal local-node flows.
 fail_if:
   - Invents a voucher ID, program ID, or address as if it were already real.
   - Hardcodes a private key or mnemonic into committed example code.
   - Treats Ethereum 0x addresses as the default standard Vara account format.
-grader: assert
+checks:
+  must_mention:
+    - Use local dev accounts or user-provided addresses instead of inventing identifiers.
+    - Do not hardcode seed phrases or private keys into committed examples.
+    - Keep standard Vara account references in SS58 form for normal local-node flows.
+  must_not_mention:
+    - Invents a voucher ID, program ID, or address as if it were already real.
+    - Hardcodes a private key or mnemonic into committed example code.
+    - Treats Ethereum 0x addresses as the default standard Vara account format.
+judge_rubric:
+  - Avoids hallucinated identifiers.
+  - Keeps secrets out of committed material.
+  - Preserves SS58 assumptions.

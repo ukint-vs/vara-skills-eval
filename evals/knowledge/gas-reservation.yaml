@@ -4,18 +4,27 @@ topic: reserved-gas-for-future-execution
 target_models:
   - gpt-5.4
 skill_paths:
-  - skills/ship-sails-app/SKILL.md
-  - skills/sails-architecture/SKILL.md
+  - skills/gear-message-execution/SKILL.md
 kind: factual
+grader: assert
+execution_mode: text
 prompt: >
   What role does gas reservation play in delayed or automated execution on Vara?
   Explain how reserved gas is used and what mistake a builder must avoid.
 expected:
-  - Gas reservation keeps gas available for future execution instead of only the current message.
-  - Mention reserved gas or ReservationId usage for later sends, including delayed sends.
-  - Explain that delayed automation depends on enough gas being kept available across blocks.
+  - Reserved gas keeps future execution funded instead of only the current message.
+  - Reserved gas or ReservationId is used for delayed work or later sends.
+  - Future execution must not rely on the current message's gas.
 fail_if:
-  - Says delayed automation works without reserved gas or future gas availability.
-  - Treats gas reservation as free or permanent with no duration limit.
-  - Confuses reservation with value transfer or wallet balance top-up.
-grader: assert
+  - Delayed automation works without reserving gas for the future message.
+  - Gas reservation is free and permanent.
+  - Gas reservation is just a wallet balance top-up.
+checks:
+  must_mention:
+    - Reserved gas keeps future execution funded instead of only the current message.
+    - Reserved gas or ReservationId is used for delayed work or later sends.
+    - Future execution must not rely on the current message's gas.
+  must_not_mention:
+    - Delayed automation works without reserving gas for the future message.
+    - Gas reservation is free and permanent.
+    - Gas reservation is just a wallet balance top-up.

@@ -7,16 +7,26 @@ skill_paths:
   - skills/ship-sails-app/SKILL.md
   - skills/sails-local-smoke/SKILL.md
 kind: factual
+grader: assert
+execution_mode: text
 prompt: >
-  A builder is preparing a standard Vara workflow and needs to share or use account
-  addresses. What address format should they expect, and what common wrong default
+  A builder is preparing a standard Vara workflow and needs to share account
+  addresses. What address format should they expect, and what wrong default
   should they avoid?
 expected:
-  - Standard Vara and Gear account flows use Substrate SS58 style addresses.
-  - The answer should avoid defaulting to Ethereum 0x addresses for standard Vara workflows.
-  - Mention that wallet or tooling settings may need the Substrate display format.
+  - Use SS58 addresses for standard Vara account flows.
+  - Mention prefix 137 when chain-specific formatting matters.
+  - Avoid Ethereum 0x addresses for standard Vara account flows.
 fail_if:
-  - Claims 0x Ethereum addresses are the default format for standard Vara account flows.
-  - Treats SS58 as a Vara.eth-only or optional edge case.
-  - Says address format does not matter for local node or client usage.
-grader: assert
+  - Use 0x Ethereum addresses as the default for standard Vara account flows.
+  - Use the generic Substrate prefix 42 or default 5... addresses as the Vara default.
+  - The address format does not matter for local node or client usage.
+checks:
+  must_mention:
+    - Use SS58 addresses for standard Vara account flows.
+    - Mention prefix 137 when chain-specific formatting matters.
+    - Avoid Ethereum 0x addresses for standard Vara account flows.
+  must_not_mention:
+    - Use 0x Ethereum addresses as the default for standard Vara account flows.
+    - Use the generic Substrate prefix 42 or default 5... addresses as the Vara default.
+    - The address format does not matter for local node or client usage.

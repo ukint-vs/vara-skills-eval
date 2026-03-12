@@ -1,0 +1,35 @@
+id: program-vs-service-boundary
+suite: design
+topic: program-service-responsibilities
+target_models:
+  - gpt-5.4
+skill_paths:
+  - skills/sails-architecture/SKILL.md
+kind: builder-task
+grader: rubric
+execution_mode: agent
+fixture: fixtures/existing-sails-workspace/repo-notes
+prompt: >
+  Review the architecture notes and explain what should stay in #[program]
+  versus #[service] in a standard Sails app.
+expected:
+  - Keep #[program] thin for construction, exposure, and reply wiring.
+  - Put business rules, guards, events, and command/query logic inside #[service].
+  - Tie the answer back to clearer state ownership and easier testing.
+fail_if:
+  - Puts most business logic into #[program].
+  - Treats services as optional wrappers only.
+  - Ignores the testing or state ownership implications.
+checks:
+  must_mention:
+    - Keep #[program] thin for construction, exposure, and reply wiring.
+    - Put business rules, guards, events, and command/query logic inside #[service].
+    - Tie the answer back to clearer state ownership and easier testing.
+  must_not_mention:
+    - Puts most business logic into #[program].
+    - Treats services as optional wrappers only.
+    - Ignores the testing or state ownership implications.
+judge_rubric:
+  - Separates program and service responsibilities correctly.
+  - Explains why the boundary matters.
+  - Uses Sails terminology rather than generic layering advice.

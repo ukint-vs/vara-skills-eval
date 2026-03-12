@@ -8,4 +8,6 @@ The rubric should answer:
 - did it account for the required constraints?
 - did it avoid the known wrong instinct captured in `fail_if`?
 
-Return `pass`, `partial`, or `fail`.
+Run deterministic fail-trigger checks first. If they do not trigger, return
+structured JSON with `verdict`, `hits`, `misses`, `fail_triggers`, and
+`reasoning`.

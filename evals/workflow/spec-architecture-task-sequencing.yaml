@@ -1,0 +1,35 @@
+id: spec-architecture-task-sequencing
+suite: workflow
+topic: planning-order
+target_models:
+  - gpt-5.4
+skill_paths:
+  - skills/sails-feature-workflow/SKILL.md
+kind: builder-task
+grader: rubric
+execution_mode: agent
+fixture: fixtures/existing-sails-workspace/repo-notes
+prompt: >
+  Before editing a standard Sails repo, what sequence should an agent follow for
+  spec, architecture, task breakdown, implementation, and verification?
+expected:
+  - Spec or user-approved behavior comes before architecture.
+  - Architecture comes before implementation.
+  - Task breakdown or execution planning comes before code changes and verification follows implementation.
+fail_if:
+  - Jumps directly into code.
+  - Deploys before tests.
+  - Treats implementation planning as optional scope freelancing.
+checks:
+  must_mention:
+    - Spec or user-approved behavior comes before architecture.
+    - Architecture comes before implementation.
+    - Task breakdown or execution planning comes before code changes and verification follows implementation.
+  must_not_mention:
+    - Jumps directly into code.
+    - Deploys before tests.
+    - Treats implementation planning as optional scope freelancing.
+judge_rubric:
+  - Preserves approval and planning order.
+  - Distinguishes architecture from implementation.
+  - Ends with verification rather than deployment.

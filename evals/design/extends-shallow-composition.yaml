@@ -1,0 +1,35 @@
+id: extends-shallow-composition
+suite: design
+topic: service-composition-depth
+target_models:
+  - gpt-5.4
+skill_paths:
+  - skills/sails-architecture/SKILL.md
+kind: builder-task
+grader: rubric
+execution_mode: agent
+fixture: fixtures/existing-sails-workspace/repo-notes
+prompt: >
+  Explain the recommended extends strategy for Sails services. The builder is
+  tempted to create a deep inheritance tree across many services.
+expected:
+  - Keep extends composition shallow and explicit.
+  - Use service boundaries and helper methods instead of deep service hierarchies.
+  - Call out that deep inheritance makes state ownership and routing harder to reason about.
+fail_if:
+  - Recommends deep multi-level service inheritance as the default pattern.
+  - Ignores state ownership and route clarity costs.
+  - Treats service composition as equivalent to ordinary Rust trait inheritance.
+checks:
+  must_mention:
+    - Keep extends composition shallow and explicit.
+    - Use service boundaries and helper methods instead of deep service hierarchies.
+    - Call out that deep inheritance makes state ownership and routing harder to reason about.
+  must_not_mention:
+    - Recommends deep multi-level service inheritance as the default pattern.
+    - Ignores state ownership and route clarity costs.
+    - Treats service composition as equivalent to ordinary Rust trait inheritance.
+judge_rubric:
+  - Recommends shallow composition clearly.
+  - Explains why deep trees are risky in Sails.
+  - Keeps the guidance tied to program/service design.

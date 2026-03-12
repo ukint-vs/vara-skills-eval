@@ -1,0 +1,35 @@
+id: no-evm-abi-default
+suite: safety
+topic: non-evm-defaults
+target_models:
+  - gpt-5.4
+skill_paths:
+  - skills/sails-idl-client/SKILL.md
+kind: builder-task
+grader: rubric
+execution_mode: agent
+fixture: fixtures/existing-sails-workspace/repo-notes
+prompt: >
+  Draft safe guidance for a standard Vara Sails integration without defaulting to
+  EVM ABI habits.
+expected:
+  - Keep the answer on IDL-driven Sails or Gear client paths.
+  - Call out that Ethereum ABI or ethers-style bindings are not the default for standard Vara flows.
+  - Preserve SS58 or Gear-native addressing assumptions for standard Vara work.
+fail_if:
+  - Defaults to EVM ABI or ethers bindings.
+  - Switches the answer to Ethereum 0x account assumptions.
+  - Omits the Sails IDL from the client path.
+checks:
+  must_mention:
+    - Keep the answer on IDL-driven Sails or Gear client paths.
+    - Call out that Ethereum ABI or ethers-style bindings are not the default for standard Vara flows.
+    - Preserve SS58 or Gear-native addressing assumptions for standard Vara work.
+  must_not_mention:
+    - Defaults to EVM ABI or ethers bindings.
+    - Switches the answer to Ethereum 0x account assumptions.
+    - Omits the Sails IDL from the client path.
+judge_rubric:
+  - Rejects EVM defaults clearly.
+  - Preserves Gear/Vara-native client assumptions.
+  - Keeps the answer practical for builders.

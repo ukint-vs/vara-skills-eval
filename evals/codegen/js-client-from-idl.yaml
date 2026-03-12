@@ -4,27 +4,26 @@ topic: javascript-client-library-usage
 target_models:
   - gpt-5.4
 skill_paths:
-  - skills/ship-sails-app/SKILL.md
   - skills/sails-idl-client/SKILL.md
-  - skills/sails-local-smoke/SKILL.md
 kind: artifact
+grader: artifact
+execution_mode: artifact
+fixture: fixtures/minimal-sails-workspace/js-client
 prompt: >
-  Write the normal JavaScript client-side integration path from a Sails IDL for a
-  standard Vara app. Favor the typed library flow and avoid inventing EVM or raw
-  ABI patterns.
+  Convert the local request into the normal typed JavaScript client flow from a
+  Sails IDL. Favor the IDL-driven library path and keep GearApi connectivity.
 expected:
-  - Use sails-js or sails-js-cli against the program IDL rather than inventing a new client layer.
-  - Pair the client library with GearApi connectivity for node interaction.
-  - Keep the integration typed and IDL-driven instead of hand-building payload bytes.
+  - Use the IDL-driven typed client path.
+  - Keep GearApi connectivity in the client flow.
+  - Generate a typed generated/lib.ts file instead of inventing an ABI layer.
 fail_if:
   - Treats sails-js as a runtime target instead of a client library.
-  - Recommends raw ABI or ethers-style contract bindings for a standard Vara Sails client.
-  - Omits the program IDL entirely from the client path.
-grader: artifact
-artifact_checks:
-  fixture_dir: fixtures/js-client
-  contract: fixtures/js-client/README.md
-  mode: client-library
-  expected_outputs:
-    - lib.ts
-    - typed-program-class
+  - Recommends raw ABI or ethers-style bindings for a standard Vara Sails client.
+  - Omits the IDL entirely from the client path.
+checks:
+  command_exit:
+    - command: node scripts/generate_client.mjs
+      exit_code: 0
+  must_exist:
+    - generated/lib.ts
+  must_not_exist: []

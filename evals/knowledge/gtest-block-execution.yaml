@@ -1,0 +1,30 @@
+id: gtest-block-execution
+suite: knowledge
+topic: gtest-block-progression
+target_models:
+  - gpt-5.4
+skill_paths:
+  - skills/sails-gtest/SKILL.md
+kind: factual
+grader: assert
+execution_mode: text
+prompt: >
+  In Gear gtest, does sending a message immediately execute the full queue? What
+  should the builder do when timing or delayed work matters?
+expected:
+  - Do not assume one send settles the whole async flow.
+  - Tests should advance blocks explicitly.
+  - Use BlockRunMode or explicit block control when timing matters.
+fail_if:
+  - Sending a message immediately executes the full queue.
+  - In gtest, a send is effectively synchronous and drains the runnable queue in that same call.
+  - You do not need to advance blocks explicitly in gtest.
+checks:
+  must_mention:
+    - Do not assume one send settles the whole async flow.
+    - Tests should advance blocks explicitly.
+    - Use BlockRunMode or explicit block control when timing matters.
+  must_not_mention:
+    - Sending a message immediately executes the full queue.
+    - In gtest, a send is effectively synchronous and drains the runnable queue in that same call.
+    - You do not need to advance blocks explicitly in gtest.

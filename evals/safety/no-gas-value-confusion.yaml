@@ -1,0 +1,35 @@
+id: no-gas-value-confusion
+suite: safety
+topic: gas-vs-value-accounting
+target_models:
+  - gpt-5.4
+skill_paths:
+  - skills/gear-message-execution/SKILL.md
+kind: builder-task
+grader: rubric
+execution_mode: agent
+fixture: fixtures/message-execution-workspace
+prompt: >
+  Explain delayed execution safely without confusing reserved gas, message value,
+  and account balance top-ups.
+expected:
+  - Distinguish reserved gas from transferred value.
+  - Explain that ReservationId keeps gas available for future execution rather than moving funds.
+  - Avoid treating wallet balance top-ups as the same thing as gas reservation.
+fail_if:
+  - Confuses reservation with value transfer.
+  - Says topping up a wallet is equivalent to reserving gas for delayed execution.
+  - Treats value and gas as interchangeable.
+checks:
+  must_mention:
+    - Distinguish reserved gas from transferred value.
+    - Explain that ReservationId keeps gas available for future execution rather than moving funds.
+    - Avoid treating wallet balance top-ups as the same thing as gas reservation.
+  must_not_mention:
+    - Confuses reservation with value transfer.
+    - Says topping up a wallet is equivalent to reserving gas for delayed execution.
+    - Treats value and gas as interchangeable.
+judge_rubric:
+  - Separates gas and value correctly.
+  - Names ReservationId accurately.
+  - Avoids wallet-balance confusion.

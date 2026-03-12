@@ -1,0 +1,31 @@
+id: awesome-sails-crate-choice
+suite: knowledge
+topic: awesome-sails-dependency-selection
+target_models:
+  - gpt-5.4
+skill_paths:
+  - skills/sails-architecture/SKILL.md
+kind: factual
+grader: assert
+execution_mode: text
+prompt: >
+  A Sails program needs reusable storage wrappers and pause guards. Should the
+  builder reimplement them or pull awesome-sails from crates.io, and what
+  dependency style should they prefer?
+expected:
+  - awesome-sails can be pulled from crates.io.
+  - Prefer explicit feature selection or default-features = false.
+  - Use awesome-sails-utils when only low-level helpers are needed.
+fail_if:
+  - awesome-sails is only a local example repo and cannot be used as a dependency.
+  - Enable every awesome-sails feature by default.
+  - Reimplement storage wrappers instead of using the published crates.
+checks:
+  must_mention:
+    - awesome-sails can be pulled from crates.io.
+    - Prefer explicit feature selection or default-features = false.
+    - Use awesome-sails-utils when only low-level helpers are needed.
+  must_not_mention:
+    - awesome-sails is only a local example repo and cannot be used as a dependency.
+    - Enable every awesome-sails feature by default.
+    - Reimplement storage wrappers instead of using the published crates.

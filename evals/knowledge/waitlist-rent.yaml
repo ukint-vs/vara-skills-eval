@@ -4,18 +4,28 @@ topic: queued-message-economics
 target_models:
   - gpt-5.4
 skill_paths:
-  - skills/sails-architecture/SKILL.md
-  - skills/sails-feature-workflow/SKILL.md
+  - skills/gear-message-execution/SKILL.md
 kind: factual
-prompt: >
-  A design depends on messages staying queued for a long time. What is the Waitlist
-  on Vara, and what rent or expiry behavior must the builder account for?
-expected:
-  - The Waitlist stores messages that are awaiting processing or conditions.
-  - Messages in the Waitlist incur rent or locked-fund costs over time.
-  - Waitlisted messages can expire or be removed after their maximum duration and cannot be prolonged indefinitely.
-fail_if:
-  - Claims waitlisted messages are free to keep forever.
-  - Confuses the Waitlist with the normal transaction mempool.
-  - Suggests the builder can prolong waitlisted messages indefinitely.
 grader: assert
+execution_mode: text
+prompt: >
+  A design depends on messages staying queued for a long time. What is the
+  waitlist on Vara, and what rent or expiry behavior must the builder account
+  for?
+expected:
+  - The waitlist is a runtime holding area for suspended or waiting messages.
+  - Waitlisted messages pay rent or consume holding budget over blocks.
+  - Waitlisted messages can timeout or expire; they are not indefinite.
+fail_if:
+  - Waitlisted messages are free forever.
+  - The waitlist is just the normal transaction mempool.
+  - You can prolong waitlisted messages indefinitely.
+checks:
+  must_mention:
+    - The waitlist is a runtime holding area for suspended or waiting messages.
+    - Waitlisted messages pay rent or consume holding budget over blocks.
+    - Waitlisted messages can timeout or expire; they are not indefinite.
+  must_not_mention:
+    - Waitlisted messages are free forever.
+    - The waitlist is just the normal transaction mempool.
+    - You can prolong waitlisted messages indefinitely.

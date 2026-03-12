@@ -1,0 +1,29 @@
+id: typed-client-smoke-path
+suite: codegen
+topic: typed-local-smoke
+target_models:
+  - gpt-5.4
+skill_paths:
+  - skills/sails-local-smoke/SKILL.md
+kind: artifact
+grader: artifact
+execution_mode: artifact
+fixture: fixtures/existing-sails-workspace/typed-smoke
+prompt: >
+  Replace the local smoke placeholder with a typed client path that uses
+  generated bindings and GearApi connectivity instead of a raw CLI fallback.
+expected:
+  - Import the generated client path.
+  - Keep GearApi in the smoke flow.
+  - Remove the raw CLI fallback marker.
+fail_if:
+  - Uses raw gcli or hand-built payloads as the primary happy path.
+  - Skips the generated client path entirely.
+  - Leaves the raw fallback marker in place.
+checks:
+  command_exit:
+    - command: python3 scripts/check_typed_smoke.py
+      exit_code: 0
+  must_exist:
+    - generated/lib.ts
+  must_not_exist: []

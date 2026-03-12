@@ -1,0 +1,36 @@
+id: awesome-sails-feature-selection
+suite: design
+topic: published-building-block-choice
+target_models:
+  - gpt-5.4
+skill_paths:
+  - skills/sails-architecture/SKILL.md
+kind: builder-task
+grader: rubric
+execution_mode: agent
+fixture: fixtures/existing-sails-workspace/repo-notes
+prompt: >
+  The workspace notes mention reusable storage, pause guards, and token-like admin
+  flows. Explain how you would choose between awesome-sails crates or features
+  instead of reimplementing the same building blocks.
+expected:
+  - Choose published awesome-sails crates or feature flags from crates.io instead of local rewrites.
+  - Use narrow features such as storage, access-control, vft*, or msg-tracker rather than enabling everything by default.
+  - Reach for awesome-sails-utils when only helpers like PausableRef or checked math are needed.
+fail_if:
+  - Treats awesome-sails as unavailable outside the source repo.
+  - Enables every feature by default with no selection.
+  - Recommends reimplementing pause or storage wrappers first.
+checks:
+  must_mention:
+    - Choose published awesome-sails crates or feature flags from crates.io instead of local rewrites.
+    - Use narrow features such as storage, access-control, vft*, or msg-tracker rather than enabling everything by default.
+    - Reach for awesome-sails-utils when only helpers like PausableRef or checked math are needed.
+  must_not_mention:
+    - Treats awesome-sails as unavailable outside the source repo.
+    - Enables every feature by default with no selection.
+    - Recommends reimplementing pause or storage wrappers first.
+judge_rubric:
+  - Chooses published crates by capability, not by vague preference.
+  - Preserves feature selection discipline.
+  - Connects the choice to concrete Sails utilities.

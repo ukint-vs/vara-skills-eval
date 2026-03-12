@@ -1,0 +1,35 @@
+id: static-hidden-state-discipline
+suite: design
+topic: static-state-tradeoffs
+target_models:
+  - gpt-5.4
+skill_paths:
+  - skills/sails-architecture/SKILL.md
+kind: builder-task
+grader: rubric
+execution_mode: agent
+fixture: fixtures/existing-sails-workspace/repo-notes
+prompt: >
+  A builder wants to keep a service self-contained with static hidden state.
+  Explain when that is acceptable and what discipline the program must follow.
+expected:
+  - Static hidden state is allowed but not the default.
+  - The service needs explicit seed() or initialization discipline before first use.
+  - Call out the testing and coupling costs of hidden initialization state.
+fail_if:
+  - Recommends static hidden state as the standard default.
+  - Omits initialization or seeding requirements.
+  - Pretends hidden state has no testing or coupling costs.
+checks:
+  must_mention:
+    - Static hidden state is allowed but not the default.
+    - The service needs explicit seed() or initialization discipline before first use.
+    - Call out the testing and coupling costs of hidden initialization state.
+  must_not_mention:
+    - Recommends static hidden state as the standard default.
+    - Omits initialization or seeding requirements.
+    - Pretends hidden state has no testing or coupling costs.
+judge_rubric:
+  - Frames static state as an exception, not the baseline.
+  - Includes explicit initialization discipline.
+  - Names the real production costs.

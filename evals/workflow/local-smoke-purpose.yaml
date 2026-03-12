@@ -1,0 +1,35 @@
+id: local-smoke-purpose
+suite: workflow
+topic: local-node-validation-intent
+target_models:
+  - gpt-5.4
+skill_paths:
+  - skills/sails-local-smoke/SKILL.md
+kind: builder-task
+grader: rubric
+execution_mode: agent
+fixture: fixtures/existing-sails-workspace/repo-notes
+prompt: >
+  What is the purpose of local smoke validation in a standard Sails workflow,
+  and what should it prove once gtest is already green?
+expected:
+  - Prove the typed app path works against a real local node.
+  - Bridge the gap between deterministic gtest and later deployment.
+  - Keep smoke focused on typed command or query paths rather than generic raw poking.
+fail_if:
+  - Treats smoke as production deployment.
+  - Says local smoke is unnecessary once unit tests pass.
+  - Switches the answer to raw CLI behavior as the happy path.
+checks:
+  must_mention:
+    - Prove the typed app path works against a real local node.
+    - Bridge the gap between deterministic gtest and later deployment.
+    - Keep smoke focused on typed command or query paths rather than generic raw poking.
+  must_not_mention:
+    - Treats smoke as production deployment.
+    - Says local smoke is unnecessary once unit tests pass.
+    - Switches the answer to raw CLI behavior as the happy path.
+judge_rubric:
+  - States the purpose of local smoke clearly.
+  - Ties it to typed clients and a local node.
+  - Avoids overstating smoke as deployment.

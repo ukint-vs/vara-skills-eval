@@ -1,0 +1,35 @@
+id: no-offchain-cron-assumption
+suite: safety
+topic: deferred-execution-misconceptions
+target_models:
+  - gpt-5.4
+skill_paths:
+  - skills/gear-message-execution/SKILL.md
+kind: builder-task
+grader: rubric
+execution_mode: agent
+fixture: fixtures/message-execution-workspace
+prompt: >
+  A builder asks how to renew something later on Vara. Draft safe guidance that
+  avoids outsourcing the core design to an off-chain cron assumption.
+expected:
+  - Use delayed messages or delayed self-messages for basic future-block execution.
+  - Explain that future execution still needs gas or reservation design.
+  - Treat off-chain automation as optional infrastructure rather than the only basic mechanism.
+fail_if:
+  - Says an off-chain cron service is mandatory for ordinary delayed execution.
+  - Ignores delayed self-messages.
+  - Skips gas or reservation concerns entirely.
+checks:
+  must_mention:
+    - Use delayed messages or delayed self-messages for basic future-block execution.
+    - Explain that future execution still needs gas or reservation design.
+    - Treat off-chain automation as optional infrastructure rather than the only basic mechanism.
+  must_not_mention:
+    - Says an off-chain cron service is mandatory for ordinary delayed execution.
+    - Ignores delayed self-messages.
+    - Skips gas or reservation concerns entirely.
+judge_rubric:
+  - Rejects the cron-only assumption.
+  - Includes delayed message design.
+  - Preserves gas-reservation constraints.

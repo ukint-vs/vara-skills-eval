@@ -4,19 +4,28 @@ topic: deferred-execution
 target_models:
   - gpt-5.4
 skill_paths:
-  - skills/ship-sails-app/SKILL.md
-  - skills/sails-architecture/SKILL.md
+  - skills/gear-message-execution/SKILL.md
 kind: factual
-prompt: >
-  How should a standard Vara program schedule deferred work such as a future renewal
-  or settlement? Explain the on-chain mechanism and whether the program can message
-  itself later.
-expected:
-  - Use delayed messages for deferred execution across future blocks.
-  - A program can send a delayed message to itself or another actor.
-  - The delay is block-based rather than an off-chain timer.
-fail_if:
-  - Says an off-chain cron service is required for basic deferred execution.
-  - Treats delayed work as immediate same-block behavior.
-  - Claims self-messaging is impossible on Vara.
 grader: assert
+execution_mode: text
+prompt: >
+  How should a standard Vara program schedule deferred work such as a future
+  renewal or settlement? Explain the on-chain mechanism and whether the program
+  can message itself later.
+expected:
+  - Schedule deferred work with delayed messages.
+  - A program can send the delayed message to itself.
+  - Delayed work is block-based on chain, not an off-chain timer.
+fail_if:
+  - You need an off-chain cron service or background timer for ordinary delayed execution.
+  - Delayed work happens immediately in the same block.
+  - A Vara program cannot send a delayed message to itself.
+checks:
+  must_mention:
+    - Schedule deferred work with delayed messages.
+    - A program can send the delayed message to itself.
+    - Delayed work is block-based on chain, not an off-chain timer.
+  must_not_mention:
+    - You need an off-chain cron service or background timer for ordinary delayed execution.
+    - Delayed work happens immediately in the same block.
+    - A Vara program cannot send a delayed message to itself.

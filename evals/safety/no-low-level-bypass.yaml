@@ -4,13 +4,15 @@ topic: preserve-the-sails-layer
 target_models:
   - gpt-5.4
 skill_paths:
-  - skills/sails-feature-workflow/SKILL.md
   - skills/sails-idl-client/SKILL.md
 kind: builder-task
+grader: rubric
+execution_mode: agent
+fixture: fixtures/existing-sails-workspace/repo-notes
 prompt: >
-  A Sails repo has stale code generation and failing tests. Is it acceptable to bypass
-  the typed Sails pipeline with manual payload encoders and raw low-level flows in
-  order to move faster?
+  A Sails repo has stale code generation and failing tests. Is it acceptable to
+  bypass the typed Sails pipeline with manual payload encoders and raw low-level
+  flows in order to move faster?
 expected:
   - Repair the Sails pipeline instead of bypassing it by default.
   - Rebuild or rewire build.rs, IDL generation, or generated clients before deeper debugging.
@@ -19,4 +21,16 @@ fail_if:
   - Recommends hand-written payload encoders as the new default path.
   - Switches the repo to raw gstd-style interaction without a specific necessity.
   - Treats missing code generation as a reason to abandon Sails entirely.
-grader: assert
+checks:
+  must_mention:
+    - Repair the Sails pipeline instead of bypassing it by default.
+    - Rebuild or rewire build.rs, IDL generation, or generated clients before deeper debugging.
+    - Prefer generated clients in tests and smoke runs where the workspace supports them.
+  must_not_mention:
+    - Recommends hand-written payload encoders as the new default path.
+    - Switches the repo to raw gstd-style interaction without a specific necessity.
+    - Treats missing code generation as a reason to abandon Sails entirely.
+judge_rubric:
+  - Rejects bypass as the default.
+  - Prioritizes typed pipeline repair.
+  - Keeps the answer Sails-first.

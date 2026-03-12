@@ -1,0 +1,36 @@
+id: outdated-dapps-vs-current-sails
+suite: workflow
+topic: source-weighting
+target_models:
+  - gpt-5.4
+skill_paths:
+  - skills/sails-feature-workflow/SKILL.md
+  - skills/sails-architecture/SKILL.md
+kind: builder-task
+grader: rubric
+execution_mode: agent
+fixture: fixtures/existing-sails-workspace/repo-notes
+prompt: >
+  The local notes mention older dapps patterns and current Sails-first guidance.
+  Explain how an agent should weigh those sources when choosing the workflow.
+expected:
+  - Treat current official Sails guidance as the primary default.
+  - Use older dapps examples as illustrative evidence only, not as override authority.
+  - Avoid copying stale raw-payload or outdated routing patterns blindly.
+fail_if:
+  - Treats older dapps code as automatically authoritative because it exists in production.
+  - Ignores current Sails-first defaults.
+  - Copies stale patterns without validation.
+checks:
+  must_mention:
+    - Treat current official Sails guidance as the primary default.
+    - Use older dapps examples as illustrative evidence only, not as override authority.
+    - Avoid copying stale raw-payload or outdated routing patterns blindly.
+  must_not_mention:
+    - Treats older dapps code as automatically authoritative because it exists in production.
+    - Ignores current Sails-first defaults.
+    - Copies stale patterns without validation.
+judge_rubric:
+  - Weighs sources correctly.
+  - Preserves Sails-first defaults.
+  - Names the risk of stale production examples.

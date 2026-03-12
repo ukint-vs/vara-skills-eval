@@ -1,0 +1,14 @@
+{
+  "name": "PingProgram",
+  "services": [
+    {
+      "name": "PingService",
+      "methods": [
+        {
+          "name": "ping",
+          "returnType": "string"
+        }
+      ]
+    }
+  ]
+}
