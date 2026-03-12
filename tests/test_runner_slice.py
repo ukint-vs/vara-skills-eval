@@ -60,6 +60,9 @@ def main() -> int:
         assert data["skill"] == "sails-architecture"
         assert data["model"] == "mock-model"
         assert data["backend"] == "mock"
+        assert data["eval_file"] == "evals/sails-architecture.yaml"
+        assert data["skill_path"] == "skills/sails-architecture/SKILL.md"
+        assert data["skill_paths"] == ["skills/sails-architecture/SKILL.md"]
         assert len(data["evals"]) == 1
         assert data["summary"]["skill_loaded_pass"] >= data["summary"]["baseline_pass"]
 

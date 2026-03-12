@@ -1,6 +1,6 @@
 skill: sails-architecture
 description: Sails architecture decisions for programs, services, routes, and events.
-skill_path: /Users/ukintvs/Documents/projects/gear-agent-skills/skills/sails-architecture/SKILL.md
+skill_path: skills/sails-architecture/SKILL.md
 
 evals:
   - id: architecture-factual-boundaries

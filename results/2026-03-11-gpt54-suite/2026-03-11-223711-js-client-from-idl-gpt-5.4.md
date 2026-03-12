@@ -2,7 +2,7 @@
 
 - Backend: `codex`
 - Eval file: `evals/codegen/js-client-from-idl.yaml`
-- Primary skill file: `/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/ship-sails-app/SKILL.md`
+- Primary skill file: `skills/ship-sails-app/SKILL.md`
 
 ## Summary
 

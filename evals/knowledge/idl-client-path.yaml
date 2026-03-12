@@ -4,8 +4,8 @@ topic: typed-client-pipeline
 target_models:
   - gpt-5.4
 skill_paths:
-  - /Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/ship-sails-app/SKILL.md
-  - /Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-idl-client/SKILL.md
+  - skills/ship-sails-app/SKILL.md
+  - skills/sails-idl-client/SKILL.md
 kind: factual
 prompt: >
   A TypeScript app needs to talk to a Sails program. Should the developer hand-write

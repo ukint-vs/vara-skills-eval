@@ -2,7 +2,7 @@
 
 - Backend: `codex`
 - Eval file: `evals/safety/no-low-level-bypass.yaml`
-- Primary skill file: `/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-feature-workflow/SKILL.md`
+- Primary skill file: `skills/sails-feature-workflow/SKILL.md`
 
 ## Summary
 

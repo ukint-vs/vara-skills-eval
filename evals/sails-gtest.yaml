@@ -1,6 +1,6 @@
 skill: sails-gtest
 description: Sails-first gtest workflow.
-skill_path: /Users/ukintvs/Documents/projects/gear-agent-skills/skills/sails-gtest/SKILL.md
+skill_path: skills/sails-gtest/SKILL.md
 
 evals:
   - id: sails-gtest-factual-execution

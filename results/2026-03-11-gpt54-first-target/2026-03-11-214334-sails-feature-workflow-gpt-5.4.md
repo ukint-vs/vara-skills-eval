@@ -1,8 +1,8 @@
 # Eval Report: sails-feature-workflow (gpt-5.4)
 
 - Backend: `codex`
-- Eval file: `/Users/ukintvs/Documents/projects/vara-skills-evals/evals/sails-feature-workflow.yaml`
-- Skill file: `/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-feature-workflow/SKILL.md`
+- Eval file: `evals/sails-feature-workflow.yaml`
+- Skill file: `skills/sails-feature-workflow/SKILL.md`
 
 ## Summary
 

@@ -2,8 +2,8 @@
   "skill": "sails-feature-workflow",
   "model": "gpt-5.4",
   "backend": "codex",
-  "eval_file": "/Users/ukintvs/Documents/projects/vara-skills-evals/evals/sails-feature-workflow.yaml",
-  "skill_path": "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-feature-workflow/SKILL.md",
+  "eval_file": "evals/sails-feature-workflow.yaml",
+  "skill_path": "skills/sails-feature-workflow/SKILL.md",
   "evals": [
     {
       "id": "feature-workflow-builder-sequence",

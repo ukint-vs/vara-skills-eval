@@ -49,3 +49,7 @@ Milestone one stays on standard Gear/Vara Sails only. Vara.eth-specific evals ar
 ```bash
 bash runner/run.sh --help
 ```
+
+The runner keeps skill references portable as `skills/...`. If your skill-pack repo is
+not cloned next to this eval repo, pass `--skills-root <path-to-skill-pack>` when
+running evals.

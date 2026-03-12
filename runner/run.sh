@@ -19,7 +19,7 @@ Options:
   --kind <name>          all, factual, builder-task, or artifact (default: all)
   --limit <n>            Limit the number of eval entries after filtering
   --output-dir <path>    Directory for JSON and Markdown outputs
-  --skills-root <path>   Override the canonical vara-skills repo root used by skill_paths
+  --skills-root <path>   Override the sibling skill-pack root used to resolve skills/ refs
   --no-baseline          Skip the baseline pass and score only skill-loaded answers
   --help, -h             Show this help
 EOF
@@ -265,8 +265,8 @@ contract_ready = fixture_dir.exists() and contract.exists()
 payload = {
     "status": "not-run",
     "mode": artifact.get("mode", "unknown"),
-    "fixture_dir": str(fixture_dir),
-    "contract": str(contract),
+    "fixture_dir": artifact["fixture_dir"],
+    "contract": artifact["contract"],
     "contract_ready": contract_ready,
     "expected_outputs": artifact.get("expected_outputs", []),
     "reason": "artifact execution scaffold pending",
@@ -387,10 +387,11 @@ fi
 
 EVAL_JSON="$(ruby -ryaml -rjson -e 'puts JSON.dump(YAML.load_file(ARGV[0]))' "${EVAL_FILE}")"
 
-NORMALIZED_JSON="$(python3 - "$EVAL_JSON" "$EVAL_FILE" "$KIND" "$LIMIT" "$SKILLS_ROOT" <<'PY'
+NORMALIZED_JSON="$(python3 - "$EVAL_JSON" "$EVAL_FILE" "$KIND" "$LIMIT" "$SKILLS_ROOT" "$ROOT" <<'PY'
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -399,23 +400,59 @@ eval_file = sys.argv[2]
 kind_filter = sys.argv[3]
 limit = int(sys.argv[4])
 skills_root = sys.argv[5]
+root = Path(sys.argv[6])
 
 
-def remap_skill_path(raw: str) -> str:
+def detect_skills_root() -> Path | None:
+    env_root = os.environ.get("VARA_SKILLS_ROOT", "")
+    if skills_root:
+        return Path(skills_root)
+    if env_root:
+        return Path(env_root)
+
+    for candidate in (root.parent / "gear-agent-skills", root.parent / "vara-skills"):
+        if (candidate / "skills").is_dir():
+            return candidate
+    return None
+
+
+def portable_eval_ref(raw: str) -> str:
     path = Path(raw)
-    if not skills_root:
-        return str(path)
+    if not path.is_absolute():
+        return path.as_posix()
+    try:
+        return path.relative_to(root).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+def portable_skill_ref(raw: str) -> str:
+    path = Path(raw)
+    if not path.is_absolute():
+        return path.as_posix()
 
     parts = path.parts
     if "skills" in parts:
         idx = parts.index("skills")
-        return str(Path(skills_root).joinpath(*parts[idx:]))
-    return str(Path(skills_root) / path.name)
+        return Path(*parts[idx:]).as_posix()
+    return path.as_posix()
+
+
+resolved_skills_root = detect_skills_root()
+
+
+def resolve_skill_path(ref: str) -> str:
+    path = Path(ref)
+    if path.is_absolute():
+        return path.as_posix()
+    if ref.startswith("skills/") and resolved_skills_root is not None:
+        return (resolved_skills_root / ref).as_posix()
+    return (root / path).as_posix()
 
 
 if isinstance(data, dict) and "evals" in data:
     label = data["skill"]
-    skill_paths = [remap_skill_path(data["skill_path"])]
+    skill_paths = [portable_skill_ref(data["skill_path"])]
     rows = [
         {
             "id": entry["id"],
@@ -432,7 +469,7 @@ if isinstance(data, dict) and "evals" in data:
     ]
 else:
     label = data["id"]
-    skill_paths = [remap_skill_path(path) for path in data["skill_paths"]]
+    skill_paths = [portable_skill_ref(path) for path in data["skill_paths"]]
     rows = [
         {
             "id": data["id"],
@@ -454,9 +491,10 @@ if limit > 0:
 
 payload = {
     "label": label,
+    "eval_file": portable_eval_ref(eval_file),
     "skill_paths": skill_paths,
+    "resolved_skill_paths": [resolve_skill_path(path) for path in skill_paths],
     "rows": rows,
-    "eval_file": eval_file,
 }
 print(json.dumps(payload))
 PY
@@ -488,14 +526,14 @@ normalized = json.loads(sys.argv[1])
 backend = sys.argv[2]
 chunks: list[str] = []
 
-for skill_path in normalized["skill_paths"]:
-    path = Path(skill_path)
+for skill_ref, resolved_path in zip(normalized["skill_paths"], normalized["resolved_skill_paths"]):
+    path = Path(resolved_path)
     if path.is_file():
         chunks.append(f"## {path.name}\n{path.read_text(encoding='utf-8')}")
     elif backend == "mock":
-        chunks.append(f"## {path.name}\n# mock skill content for {path}")
+        chunks.append(f"## {Path(skill_ref).name}\n# mock skill content for {skill_ref}")
     else:
-        raise SystemExit(f"missing skill file: {path}")
+        raise SystemExit(f"missing skill file: {skill_ref} (resolved to {path})")
 
 print("\n\n---\n\n".join(chunks))
 PY
@@ -697,6 +735,7 @@ no_baseline = sys.argv[8] == "1"
 output_path = Path(sys.argv[9])
 
 rows = [json.loads(line) for line in results_jsonl.read_text(encoding="utf-8").splitlines() if line.strip()]
+eval_file = normalized["eval_file"]
 
 summary = {
     "baseline_pass": 0,

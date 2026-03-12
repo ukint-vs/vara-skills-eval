@@ -3,10 +3,10 @@
   "model": "gpt-5.4",
   "backend": "codex",
   "eval_file": "evals/knowledge/voucher-signless.yaml",
-  "skill_path": "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/ship-sails-app/SKILL.md",
+  "skill_path": "skills/ship-sails-app/SKILL.md",
   "skill_paths": [
-    "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/ship-sails-app/SKILL.md",
-    "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-feature-workflow/SKILL.md"
+    "skills/ship-sails-app/SKILL.md",
+    "skills/sails-feature-workflow/SKILL.md"
   ],
   "evals": [
     {

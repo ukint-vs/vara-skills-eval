@@ -1,6 +1,6 @@
 skill: sails-local-smoke
 description: Typed local-node smoke validation for Sails apps after gtest.
-skill_path: /Users/ukintvs/Documents/projects/gear-agent-skills/skills/sails-local-smoke/SKILL.md
+skill_path: skills/sails-local-smoke/SKILL.md
 
 evals:
   - id: local-smoke-factual-order

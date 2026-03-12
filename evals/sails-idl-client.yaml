@@ -1,6 +1,6 @@
 skill: sails-idl-client
 description: IDL and generated-client wiring for Sails apps.
-skill_path: /Users/ukintvs/Documents/projects/gear-agent-skills/skills/sails-idl-client/SKILL.md
+skill_path: skills/sails-idl-client/SKILL.md
 
 evals:
   - id: idl-client-factual-build-rs

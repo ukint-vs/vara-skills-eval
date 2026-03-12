@@ -2,7 +2,7 @@
 
 - Backend: `codex`
 - Eval file: `evals/knowledge/voucher-signless.yaml`
-- Primary skill file: `/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/ship-sails-app/SKILL.md`
+- Primary skill file: `skills/ship-sails-app/SKILL.md`
 
 ## Summary
 

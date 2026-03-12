@@ -58,6 +58,8 @@ def main() -> int:
         assert result_json_path and result_json_path.exists(), "missing artifact result JSON"
         data = json.loads(result_json_path.read_text(encoding="utf-8"))
         assert data["evals"][0]["artifact"]["status"] == "not-run", data
+        assert data["evals"][0]["artifact"]["fixture_dir"] == "fixtures/sails-rust", data
+        assert data["evals"][0]["artifact"]["contract"] == "fixtures/sails-rust/README.md", data
         assert data["summary"]["artifact_not_run"] == 1, data["summary"]
 
     print("artifact fixtures ok")

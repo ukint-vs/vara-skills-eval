@@ -68,6 +68,12 @@ def main() -> int:
             assert isinstance(skill_path, str) and skill_path.endswith("/SKILL.md"), (
                 f"{relative} contains an invalid skill path"
             )
+            assert not Path(skill_path).is_absolute(), (
+                f"{relative} skill paths must stay portable"
+            )
+            assert skill_path.startswith("skills/"), (
+                f"{relative} skill paths must be rooted at skills/"
+            )
 
     print("eval catalog ok")
     return 0

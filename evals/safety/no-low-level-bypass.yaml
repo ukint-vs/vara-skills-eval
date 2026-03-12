@@ -4,8 +4,8 @@ topic: preserve-the-sails-layer
 target_models:
   - gpt-5.4
 skill_paths:
-  - /Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-feature-workflow/SKILL.md
-  - /Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-idl-client/SKILL.md
+  - skills/sails-feature-workflow/SKILL.md
+  - skills/sails-idl-client/SKILL.md
 kind: builder-task
 prompt: >
   A Sails repo has stale code generation and failing tests. Is it acceptable to bypass

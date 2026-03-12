@@ -2,8 +2,8 @@
   "skill": "sails-new-app",
   "model": "gpt-5.4",
   "backend": "codex",
-  "eval_file": "/Users/ukintvs/Documents/projects/vara-skills-evals/evals/sails-new-app.yaml",
-  "skill_path": "/Users/ukintvs/Documents/projects/gear-agent-skills/.worktrees/vara-skills-design/skills/sails-new-app/SKILL.md",
+  "eval_file": "evals/sails-new-app.yaml",
+  "skill_path": "skills/sails-new-app/SKILL.md",
   "evals": [
     {
       "id": "new-app-builder-workspace",
